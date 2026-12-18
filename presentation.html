@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>العرض الاحترافي — أكاديمية إتقان الإنجليزية | English Master Academy</title>
+<meta name="description" content="عرض تقديمي احترافي لمشروع أكاديمية إتقان الإنجليزية: الرؤية، المنهج (A0→C1)، المزايا، تشريح الدرس، لقطات حقيقية من التطبيق، التقنية، والتشغيل."/>
+<meta name="theme-color" content="#041B19"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="العرض الاحترافي — أكاديمية إتقان الإنجليزية"/>
+<meta property="og:description" content="من A0 إلى C1 بقصص الفيديو: 210 دروس، 1890 تمريناً تفاعلياً، ومراجعة ذكية — يعمل دون إنترنت."/>
+<meta property="og:image" content="icons/og-cover.png"/>
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg"/>
+<link rel="alternate icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"/>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<link rel="preload" as="font" type="font/woff2" href="fonts/amiri-700-arabic.woff2" crossorigin/>
+<link rel="preload" as="font" type="font/woff2" href="fonts/notokufiarabic-500-arabic.woff2" crossorigin/>
+<link rel="stylesheet" href="css/presentation.css"/>
+</head>
+<body>
+<div class="deck" id="deck">
+  <div class="deck-progress" aria-hidden="true"><i id="deckProgress"></i></div>
+
+  <header class="deck-top">
+    <a class="deck-brand" href="index.html" aria-label="أكاديمية إتقان الإنجليزية — الصفحة الرئيسية">
+      <img src="icons/icon.svg" alt="" width="36" height="36"/>
+      <span><b>English Master Academy</b><small>العرض الاحترافي للمشروع · الإصدار 2.0</small></span>
+    </a>
+    <div class="deck-tools">
+      <span class="deck-count" id="deckCount" dir="ltr" aria-live="polite">01 / 10</span>
+      <button type="button" id="deckFs" aria-label="ملء الشاشة" title="ملء الشاشة (F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+      <button type="button" id="deckPrint" aria-label="طباعة أو حفظ PDF" title="طباعة / حفظ PDF (P)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      </button>
+      <a class="deck-open" href="index.html">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        فتح التطبيق
+      </a>
+    </div>
+  </header>
+
+  <main class="slides" id="slides">
+
+    <!-- ================= 1) الغلاف ================= -->
+    <section class="slide active" data-title="الغلاف">
+      <div class="slide-inner">
+        <div class="cover-grid">
+          <div class="cover-copy">
+            <span class="s-kicker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.2L21 12l-6.6 2.8L12 22l-2.4-7.2L3 12l6.6-2.8z"/></svg>
+              عرض المشروع · الإصدار 2.0
+            </span>
+            <h1 class="cover-title">أكاديمية إتقان الإنجليزية<em>من A0 إلى C1</em></h1>
+            <p class="cover-sub">تطبيق ويب عربي مستقل يحوّل فيديو «100 ساعة إنجليزي» إلى رحلة تعلّم متكاملة: قصص الفيديو نفسها، 210 دروس، 1890 تمريناً تفاعلياً، ومراجعة ذكية — يعمل دون إنترنت.</p>
+            <div class="cover-badges">
+              <span>6 مستويات · A0 ← C1</span>
+              <span>210 دروس</span>
+              <span>1890 تمريناً</span>
+              <span>يعمل دون إنترنت</span>
+            </div>
+            <div class="cover-actions">
+              <a class="p-btn gold" href="index.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                افتح التطبيق الآن
+              </a>
+              <a class="p-btn ghost" href="https://www.youtube.com/watch?v=nSrjNHK6slw" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3z"/></svg>
+                الفيديو المرجعي
+              </a>
+            </div>
+            <div class="cover-hint">
+              <kbd>←</kbd><kbd>→</kbd> للتنقل بين الشرائح
+              <span>·</span>
+              <kbd>F</kbd> ملء الشاشة
+              <span>·</span>
+              <kbd>P</kbd> طباعة PDF
+            </div>
+          </div>
+
+          <div class="cover-visual" aria-hidden="true">
+            <div class="cover-glow"></div>
+            <div class="cover-ring"></div>
+            <img class="cover-icon" src="icons/icon.svg" alt=""/>
+            <div class="float-tile ft-1">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg></i>
+              <div><b dir="ltr">A0 → C1</b><small>ستة مستويات متصلة</small></div>
+            </div>
+            <div class="float-tile ft-2">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></i>
+              <div><b>210</b><small>درساً بأسلوب القصص</small></div>
+            </div>
+            <div class="float-tile ft-3">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5 11 13.5 15.5 9"/><circle cx="12" cy="12" r="9"/></svg></i>
+              <div><b>1,890</b><small>تمريناً تفاعلياً</small></div>
+            </div>
+            <div class="float-tile ft-4">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.5a10 10 0 0 1 4-2.4"/><path d="M14.5 10.6A10 10 0 0 1 19 12.5"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M10.5 5.1A15 15 0 0 1 22 8.8"/><circle cx="12" cy="20" r=".8"/></svg></i>
+              <div><b>100%</b><small>يعمل دون إنترنت</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2) الرؤية ================= -->
+    <section class="slide" data-title="الرؤية">
+      <div class="slide-inner">
+        <div class="s-head">
+          <span class="s-kicker">الرؤية</span>
+          <h2 class="s-title">تعلّم الإنجليزية كما <em>تُحكى</em>، لا كما تُحفظ</h2>
+          <p class="s-sub">الفيديو المرجعي يقدّم 100 ساعة و42 دقيقة من الشرح العربي المتسلسل. أعدنا تنظيمها في تجربة قصيرة مركّزة: كل درس يبدأ من قصة حقيقية، ثم يبني المفردات والنطق والقواعد والتمارين حولها.</p>
+        </div>
+
+        <div class="pillars">
+          <article class="pillar glass">
+            <span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+            <h3>القصة أولاً</h3>
+            <p>كل درس يبدأ من قصة الفيديو نفسها ويحتفظ بتوقيتها الدقيق، لتشاهد الشرح وتقرأ النسخة المنظّمة جنباً إلى جنب.</p>
+          </article>
+          <article class="pillar glass">
+            <span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg></span>
+            <h3>مسار واضح من A0 إلى C1</h3>
+            <p>6 مستويات × 7 مسارات × 35 درساً، تبدأ بالأبجديات و am/is/are وتنتهي بالأسلوب الأكاديمي والتحفّظ والإقناع.</p>
+          </article>
+          <article class="pillar glass">
+            <span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+            <h3>تثبيت بالتكرار الذكي</h3>
+            <p>تصحيح فوري لكل تمرين، مراجعة متباعدة (Leitner) للمفردات، ونقاط خبرة وتتابع أيام يحافظان على الاستمرارية.</p>
+          </article>
+        </div>
+
+        <div class="num-band">
+          <div class="num"><b>210</b><small>درساً كاملاً</small></div>
+          <div class="num"><b>42</b><small>مساراً تعليمياً</small></div>
+          <div class="num"><b>1,890</b><small>تمريناً تفاعلياً</small></div>
+          <div class="num"><b>2,255</b><small>مفردة وبطاقة</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3) المنهج ================= -->
+    <section class="slide" data-title="المنهج">
+      <div class="slide-inner">
+        <div class="s-head">
+          <span class="s-kicker">المنهج</span>
+          <h2 class="s-title">ستة مستويات، <em>رحلة واحدة متصلة</em></h2>
+          <p class="s-sub">أسماء المستويات ومواقيتها مأخوذة من فصول الفيديو نفسه بالثاني الدقيق — 35 قصة و7 مسارات و315 تمريناً في كل مستوى.</p>
+        </div>
+
+        <div class="levels-grid">
+          <article class="lvl-card" style="--c:#0D9488">
+            <div class="lvl-top"><span class="lvl-code">A0</span><h3>مستوى الأبجديات<small>Absolute Beginner</small></h3></div>
+            <p class="lvl-desc">الأبجديات والضمائر و am/is/are و was/were و There is/are والمضارع والماضي البسيط.</p>
+            <div class="lvl-meta">
+              <span>35 درساً · 7 مسارات</span>
+              <span class="lvl-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>0:05:00</span>
+            </div>
+          </article>
+          <article class="lvl-card" style="--c:#059669">
+            <div class="lvl-top"><span class="lvl-code">A1</span><h3>مستوى التأسيس<small>Beginner</small></h3></div>
+            <p class="lvl-desc">المضارع المستمر والأسئلة وحروف الجر و much/many والمقارنة و can/could و going to.</p>
+            <div class="lvl-meta">
+              <span>35 درساً · 7 مسارات</span>
+              <span class="lvl-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>19:02:16</span>
+            </div>
+          </article>
+          <article class="lvl-card" style="--c:#2563EB">
+            <div class="lvl-top"><span class="lvl-code">A2</span><h3>مستوى التواصل<small>Elementary</small></h3></div>
+            <p class="lvl-desc">الماضي المستمر والمضارع التام، ورواية التجارب والخطط، ومواقف الحياة اليومية.</p>
+            <div class="lvl-meta">
+              <span>35 درساً · 7 مسارات</span>
+              <span class="lvl-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>36:57:00</span>
+            </div>
+          </article>
+          <article class="lvl-card" style="--c:#7C3AED">
+            <div class="lvl-top"><span class="lvl-code">B1</span><h3>مستوى الطلاقة<small>Intermediate</small></h3></div>
+            <p class="lvl-desc">المضارع التام المتقدم و used to والشرط الثاني والمبني للمجهول والكلام المنقول.</p>
+            <div class="lvl-meta">
+              <span>35 درساً · 7 مسارات</span>
+              <span class="lvl-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>53:13:17</span>
+            </div>
+          </article>
+          <article class="lvl-card" style="--c:#CA8A04">
+            <div class="lvl-top"><span class="lvl-code">B2</span><h3>مستوى الثقة<small>Upper Intermediate</small></h3></div>
+            <p class="lvl-desc">الشرط الثالث والمختلط والمشاركات والأساليب المتقدمة في النقاش والعرض الأكاديمي.</p>
+            <div class="lvl-meta">
+              <span>35 درساً · 7 مسارات</span>
+              <span class="lvl-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>70:13:26</span>
+            </div>
+          </article>
+          <article class="lvl-card" style="--c:#DC2626">
+            <div class="lvl-top"><span class="lvl-code">C1</span><h3>مستوى الاحتراف<small>Advanced</small></h3></div>
+            <p class="lvl-desc">التقديم والتوكيد والجمل المشقوقة والتحفّظ (Hedging) والصيغة الشرطية والأسلوب الأكاديمي.</p>
+            <div class="lvl-meta">
+              <span>35 درساً · 7 مسارات</span>
+              <span class="lvl-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>86:03:46</span>
+            </div>
+          </article>
+        </div>
+
+        <p class="levels-note">
+          <span>✦</span>
+          <b>210</b> درساً · <b>42</b> مساراً · <b>1,890</b> تمريناً · <b>2,255</b> مفردة · <b>210</b> حوارات — والختام في الفيديو عند <b dir="ltr">100:40:05</b>، وكل درس يفتح الفيديو عند توقيت قصته بالثاني الدقيق.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 4) المزايا ================= -->
+    <section class="slide" data-title="المزايا">
+      <div class="slide-inner">
+        <div class="s-head">
+          <span class="s-kicker">المزايا</span>
+          <h2 class="s-title">كل ما يحتاجه المتعلّم <em>في مكان واحد</em></h2>
+          <p class="s-sub">من عرض الدرس إلى التمرين إلى المراجعة — تجربة واحدة مترابطة بالعربية، بلمسات صوتية وبصرية مصممة للتركيز.</p>
+        </div>
+
+        <div class="feat6">
+          <article class="f-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3z"/></svg></span>
+            <h3>فيديو مدمج بالتوقيت الدقيق</h3>
+            <p>كل درس يفتح الفيديو المرجعي من اللحظة التي تبدأ فيها قصته، دون بحث أو تقديم يدوي.</p>
+          </article>
+          <article class="f-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l2 2 4.5-4.5"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg></span>
+            <h3>8 أنماط من التمارين</h3>
+            <p>اختيار من متعدد، إكمال الفراغ، ترتيب الجملة، ترجمة، استماع، تصحيح الخطأ، كتابة حرة، وتكرار النطق.</p>
+          </article>
+          <article class="f-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></span>
+            <h3>مراجعة متباعدة ذكية</h3>
+            <p>نظام صناديق Leitner يرتّب المفردات حسب إجاباتك: خمسة صناديق وجدولة يومية لا تُنسى.</p>
+          </article>
+          <article class="f-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M9 22h6"/></svg></span>
+            <h3>نطق صوتي فوري</h3>
+            <p>استمع لكل كلمة وجملة ومفردة عبر Speech Synthesis، مع جداول IPA ونطق تقريبي بالعربية.</p>
+          </article>
+          <article class="f-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+            <h3>تتبّع التقدم والتحفيز</h3>
+            <p>نسبة إنجاز لكل مسار ومستوى، نقاط خبرة XP، تتابع أيام، وامتحان تحديد مستوى من 12 سؤالاً.</p>
+          </article>
+          <article class="f-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.5a10 10 0 0 1 4-2.4"/><path d="M14.5 10.6A10 10 0 0 1 19 12.5"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M10.5 5.1A15 15 0 0 1 22 8.8"/><circle cx="12" cy="20" r=".8"/></svg></span>
+            <h3>يعمل دون إنترنت</h3>
+            <p>تطبيق PWA يُثبَّت على الجهاز ويعمل بالكامل دون اتصال؛ التقدم محفوظ محلياً مع تصدير واستيراد.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5) تشريح الدرس ================= -->
+    <section class="slide" data-title="تشريح الدرس">
+      <div class="slide-inner">
+        <div class="s-head">
+          <span class="s-kicker">تشريح الدرس</span>
+          <h2 class="s-title">رحلة الدرس في <em>ثماني محطات</em></h2>
+          <p class="s-sub">كل درس من الدروس الـ210 مبني بالبنية نفسها: يبدأ بقصة من الفيديو، وينتهي بتمرين تفاعلي وواجب منزلي.</p>
+        </div>
+
+        <div class="anatomy">
+          <div class="steps8">
+            <div class="step"><b class="n">1</b><div><h4>الفيديو والقصة</h4><p>الفيديو المرجعي عند توقيت القصة الدقيق + نص القصة كاملاً.</p></div></div>
+            <div class="step"><b class="n">2</b><div><h4>أهداف الدرس</h4><p>ماذا ستتقن في نهاية الدرس قبل أن تبدأ.</p></div></div>
+            <div class="step"><b class="n">3</b><div><h4>الشرح والنص</h4><p>قراءة عربية وإنجليزية للقصة مع إبراز التراكيب.</p></div></div>
+            <div class="step"><b class="n">4</b><div><h4>المفردات</h4><p>بطاقات كلمة وترجمة ومثال مع نطق فوري.</p></div></div>
+            <div class="step"><b class="n">5</b><div><h4>النطق والقواعد</h4><p>جدول صوتي، أمثلة مترجمة، وبطاقة قواعد مبسطة.</p></div></div>
+            <div class="step"><b class="n">6</b><div><h4>الأخطاء الشائعة والحوار</h4><p>تصحيح الأخطاء المتوقعة + حوارات تطبيقية.</p></div></div>
+            <div class="step"><b class="n">7</b><div><h4>تمارين تفاعلية</h4><p>8 أنماط بتصحيح فوري وشرح للإجابة الصحيحة.</p></div></div>
+            <div class="step"><b class="n">8</b><div><h4>الواجب والمصادر</h4><p>مهمة تطبيقية وروابط القصة في الفيديو المرجعي.</p></div></div>
+          </div>
+
+          <div class="phone-wrap">
+            <div class="phone big">
+              <img src="docs/shots/lesson-mobile.png" alt="صفحة الدرس على الجوال" width="390" height="844" loading="lazy"/>
+              <span class="cap">صفحة الدرس — الجوال</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6) شاشات الجوال ================= -->
+    <section class="slide" data-title="تصميم الجوال">
+      <div class="slide-inner">
+        <div class="s-head">
+          <span class="s-kicker">التصميم</span>
+          <h2 class="s-title">تصميم عربي أولاً، <em>مصقول على كل شاشة</em></h2>
+          <p class="s-sub">هوية «الزمرد والذهب»، خطا Amiri وNoto Kufi Arabic، واجهة RTL كاملة، بطاقات مصقولة، شريط تنقل عائم، ووضع ليلي عميق — لقطات حقيقية من التطبيق.</p>
+        </div>
+
+        <div class="phones">
+          <div class="phone">
+            <img src="docs/shots/home-mobile.png" alt="الصفحة الرئيسية على الجوال" width="390" height="844" loading="lazy"/>
+            <span class="cap">الرئيسية — تقدمك ونقاطك</span>
+          </div>
+          <div class="phone">
+            <img src="docs/shots/vocab-mobile.png" alt="بطاقات المفردات على الجوال" width="390" height="844" loading="lazy"/>
+            <span class="cap">المفردات — بطاقات ونطق</span>
+          </div>
+          <div class="phone">
+            <img src="docs/shots/home-dark-mobile.png" alt="الوضع الليلي على الجوال" width="390" height="844" loading="lazy"/>
+            <span class="cap">الوضع الليلي — زمرد وذهب</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7) تجربة الحاسوب ================= -->
+    <section class="slide" data-title="تجربة الحاسوب">
+      <div class="slide-inner">
+        <div class="s-head">
+          <span class="s-kicker">تجربة الحاسوب</span>
+          <h2 class="s-title">على الشاشات الكبيرة: <em>مساحة أوسع لتركيز أعمق</em></h2>
+          <p class="s-sub">شريط جانبي داكن يجمع المستويات والمسارات وتقدمك، مع فهرس درس ثابت وعمود قراءة مريح — والمحتوى نفسه متاح على الجوال.</p>
+        </div>
+
+        <div class="desk-grid">
+          <div class="browser">
+            <div class="browser-bar"><i></i><i></i><i></i><span>localhost:3000/#/ — الصفحة الرئيسية</span></div>
+            <img src="docs/shots/home-desktop.png" alt="الصفحة الرئيسية على الحاسوب" width="1440" height="1000" loading="lazy"/>
+          </div>
+          <div class="side-shots">
+            <div>
+              <div class="browser">
+                <div class="browser-bar"><i></i><i></i><i></i><span>#/levels — المستويات الستة</span></div>
+                <img src="docs/shots/levels-desktop.png" alt="صفحة المستويات على الحاسوب" width="1440" height="1000" loading="lazy"/>
+              </div>
+            </div>
+            <div>
+              <div class="browser">
+                <div class="browser-bar"><i></i><i></i><i></i><span>#/lesson/a1-t1-l1 — درس تفاعلي</span></div>
+                <img src="docs/shots/lesson-desktop.png" alt="صفحة الدرس على الحاسوب" width="1440" height="1000" loading="lazy"/>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="desk-points">
+          <span>شريط جانبي داكن</span>
+          <span>فهرس درس ثابت</span>
+          <span>بطاقات مستويات مصقولة</span>
+          <span>هوية موحدة على الجوال والحاسوب</span>
+          <span>RTL كامل</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 8) التمارين والمراجعة ================= -->
+    <section class="slide" data-title="التمارين والمراجعة">
+      <div class="slide-inner">
+        <div class="s-head">
+          <span class="s-kicker">التمارين والمراجعة</span>
+          <h2 class="s-title">تعلّم بالتفاعل، <em>وثبّت بالمراجعة</em></h2>
+          <p class="s-sub">بنك من 1890 تمريناً يختبر الفهم لا الحفظ، ومراجعة متباعدة تعيد المفردات في اللحظة المناسبة.</p>
+        </div>
+
+        <div class="ex-layout">
+          <div class="ex-types">
+            <div class="ex-type"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l2 2 4.5-4.5"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg></i>اختيار من متعدد</div>
+            <div class="ex-type"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i>أكمل الفراغ</div>
+            <div class="ex-type"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h7"/></svg></i>رتّب الجملة</div>
+            <div class="ex-type"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg></i>ترجمة</div>
+            <div class="ex-type"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></i>استماع</div>
+            <div class="ex-type"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6"/><path d="m15 9-6 6"/></svg></i>صحّح الخطأ</div>
+            <div class="ex-type"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></i>كتابة حرة</div>
+            <div class="ex-type"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></i>تكرار النطق</div>
+          </div>
+
+          <div class="leitner">
+            <h3>مراجعة متباعدة بخمسة صناديق</h3>
+            <p class="lead">كل إجابة صحيحة تنقل البطاقة صندوقاً إلى الأمام، والخطأ يعيدها إلى الصندوق الأول — مع جدولة يومية ذكية.</p>
+            <div class="lbox"><b>1</b><span>بطاقات جديدة أو أخطأت فيها</span><em>كل يوم</em></div>
+            <div class="lbox"><b>2</b><span>تثبيت أول بعد الإجابة الصحيحة</span><em>بعد يوم</em></div>
+            <div class="lbox"><b>3</b><span>ترسيخ المفردة في السياق</span><em>بعد يومين</em></div>
+            <div class="lbox"><b>4</b><span>مراجعة متباعدة أعمق</span><em>بعد 4 أيام</em></div>
+            <div class="lbox"><b>5</b><span>إتقان طويل المدى</span><em>بعد 7 أيام</em></div>
+          </div>
+
+          <div class="ex-side">
+            <div class="phone">
+              <img src="docs/shots/quiz-mobile.png" alt="تمرين تفاعلي على الجوال" width="390" height="844" loading="lazy"/>
+              <span class="cap">تمرين تفاعلي</span>
+            </div>
+            <div class="phone">
+              <img src="docs/shots/review-mobile.png" alt="مراجعة المفردات على الجوال" width="390" height="844" loading="lazy"/>
+              <span class="cap">مراجعة المفردات</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9) التقنية والعمل دون إنترنت ================= -->
+    <section class="slide" data-title="التقنية والعمل دون إنترنت">
+      <div class="slide-inner">
+        <div class="s-head">
+          <span class="s-kicker">التقنية والعمل دون إنترنت</span>
+          <h2 class="s-title">مستقل بالكامل: <em><span dir="ltr">HTML · CSS · JavaScript</span></em></h2>
+          <p class="s-sub">بلا خادم خلفي، بلا قاعدة بيانات، وبلا خطوة بناء — مجلد واحد يعمل من الجهاز أو من أي استضافة ثابتة.</p>
+        </div>
+
+        <div class="tech-grid">
+          <article class="t-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg></span>
+            <h3>تقنية بسيطة</h3>
+            <p>واجهة ثابتة بملفات CSS وJavaScript خالصة، بلا إطار عمل وبلا اعتماديات وقت التشغيل.</p>
+          </article>
+          <article class="t-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <h3>PWA يعمل دون إنترنت</h3>
+            <p>Service Worker يخزّن ملفات التطبيق مسبقاً؛ يكفي فتحه مرة واحدة عبر الخادم المحلي أو الاستضافة.</p>
+          </article>
+          <article class="t-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+            <h3>تقدمك على جهازك</h3>
+            <p>حفظ محلي عبر <bdi>localStorage</bdi> بالمفتاح <bdi dir="ltr">ema.static.v1</bdi>، مع تصدير واستيراد ملف <bdi>JSON</bdi> للنسخ الاحتياطي.</p>
+          </article>
+          <article class="t-card">
+            <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+            <h3>على كل الأجهزة</h3>
+            <p>تصميم متجاوب من الجوال إلى الشاشات الكبيرة، باتجاه RTL كامل وخطوط عربية مدمجة.</p>
+          </article>
+        </div>
+
+        <div class="run-steps">
+          <div class="run"><b class="n">1</b><div><strong>افتح index.html</strong><small>نقرة مزدوجة — الدروس تعمل فوراً</small></div></div>
+          <div class="run"><b class="n">2</b><div><strong>أو شغّل الخادم المحلي</strong><small>node server.js → localhost:3000</small></div></div>
+          <div class="run"><b class="n">3</b><div><strong>ثبّته كتطبيق</strong><small>قائمة المتصفح ← تثبيت التطبيق</small></div></div>
+        </div>
+
+        <div class="tech-badges">
+          <span><b>210</b> دروس</span>
+          <span><b>42</b> مساراً</span>
+          <span><b>1,890</b> تمريناً</span>
+          <span><b>2,255</b> مفردة</span>
+          <span><b>210</b> حوارات</span>
+          <span>خطوط عربية مدمجة</span>
+          <span>بلا اعتماديات</span>
+          <span>الإصدار <b>2.0 (Static)</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 10) الختام ================= -->
+    <section class="slide" data-title="ابدأ رحلتك">
+      <div class="slide-inner">
+        <div class="closing">
+          <img src="icons/icon.svg" alt="أيقونة أكاديمية إتقان الإنجليزية" width="128" height="128"/>
+          <h2>جاهز لتبدأ <em>رحلتك من A0 إلى C1؟</em></h2>
+          <p>افتح التطبيق الآن، اختر مستواك أو ابدأ من الصفر، ودع كل قصة تأخذك خطوة أقرب إلى الطلاقة. تقدمك محفوظ تلقائياً على جهازك.</p>
+          <div class="cover-actions">
+            <a class="p-btn gold" href="index.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              ابدأ التعلم الآن
+            </a>
+            <a class="p-btn ghost" href="https://www.youtube.com/watch?v=nSrjNHK6slw" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3z"/></svg>
+              شاهد الفيديو المرجعي
+            </a>
+          </div>
+          <div class="credits">
+            <b>English Master Academy</b> — أكاديمية إتقان الإنجليزية · الإصدار 2.0 (Static)<br/>
+            المصدر: فيديو «اعطيني 100 ساعة وبخليك تتعلم الانجليزي من الصفر للاحتراف» — قناة دليلك للانجليزي (عبدالرحمن حجازي)<br/>
+            210 دروس · 42 مساراً · 1890 تمريناً · 2255 مفردة · 210 حوارات — جميعها تعمل دون إنترنت.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="deck-nav" aria-label="التنقل بين الشرائح">
+    <button type="button" class="deck-arrow" id="deckPrev" aria-label="الشريحة السابقة" title="السابق (→)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+    </button>
+    <div class="deck-dots" id="deckDots" role="tablist" aria-label="شرائح العرض"></div>
+    <button type="button" class="deck-arrow" id="deckNext" aria-label="الشريحة التالية" title="التالي (←)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+    </button>
+  </nav>
+</div>
+<script src="js/presentation.js"></script>
+</body>
+</html>
