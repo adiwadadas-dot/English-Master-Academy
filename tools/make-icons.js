@@ -264,7 +264,7 @@ function drawCover(w, h) {
 
     ctx.fillStyle = 'rgba(246,231,198,0.82)';
     ctx.font = '500 30px "Segoe UI", Tahoma, sans-serif';
-    ctx.fillText('من A0 إلى C1 · 210 دروس · 1890 تمريناً · دون إنترنت', w - 92, h / 2 + 34);
+    ctx.fillText('من A0 إلى C1 · 232 درساً · 2110 تمرين · دون إنترنت', w - 92, h / 2 + 34);
 
     ctx.fillStyle = 'rgba(244,214,130,0.95)';
     ctx.font = '600 24px "Segoe UI", Tahoma, sans-serif';

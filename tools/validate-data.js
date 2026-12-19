@@ -37,13 +37,27 @@ try { vm.runInContext(raw, ctx); } catch (e) { console.error('data.js is not val
 const D = ctx.window.EMA_DATA;
 if (!D) { console.error('window.EMA_DATA not found'); process.exit(1); }
 
+/* أعداد المسارات الأصلية (تبقى كما هي) + مسارات بودكاست «10 ساعات» الموزعة حسب الصعوبة */
 const EXPECT_TRACKS = { A0: 7, A1: 7, A2: 7, B1: 7, B2: 7, C1: 7 };
 const EXPECT_LESSONS = { A0: 35, A1: 35, A2: 35, B1: 35, B2: 35, C1: 35 };
+const EXPECT_PODCAST_TRACKS = { A0: 1, A1: 4, A2: 4, B1: 9, B2: 4, C1: 0 };
+const EXPECT_PODCAST_EPISODES = { A0: [1], A1: [8, 2, 7, 4], A2: [5, 6, 10, 11], B1: [3, 9, 12, 13, 14, 15, 16, 17, 18], B2: [21, 19, 20, 22], C1: [] };
 const LEVEL_ORDER = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
 const EX_TYPES = ['mcq', 'listen', 'fill', 'order', 'translate', 'correct', 'writing', 'speaking'];
 const SKILLS = ['grammar', 'vocabulary', 'vocab', 'reading', 'listening', 'writing', 'speaking', 'pronunciation', 'culture', 'conversation', 'argumentation', 'analysis'];
 const CHAPTERS_EXPECT = { A0: 300, A1: 68536, A2: 133020, B1: 191597, B2: 252806, C1: 309826 };
 const VIDEO_ID = 'nSrjNHK6slw';
+const PODCAST_VIDEO_ID = 'V4K5F1LW-Og';
+const PODCAST_SEC = 37873; /* 10:31:13 */
+const PODCAST_DUR_MIN = 631;
+const PODCAST_EPISODES = 22;
+const ALLOWED_VIDEO_IDS = [VIDEO_ID, PODCAST_VIDEO_ID];
+
+function fmtTs(sec) {
+  sec = parseInt(sec, 10) || 0;
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return h ? (h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0')) : (m + ':' + String(s).padStart(2, '0'));
+}
 
 /* ---------- أعلى المستوى ---------- */
 if (D.app !== 'english-master-academy') err('app != english-master-academy (' + D.app + ')');
@@ -71,6 +85,16 @@ else {
     });
   }
 }
+if (!D.podcast) err('podcast meta missing');
+else {
+  const P = D.podcast;
+  if (!isStr(P.title) || !isStr(P.channel) || !isStr(P.desc) || !isStr(P.durationLabel)) err('podcast meta missing text fields');
+  if (P.videoId !== PODCAST_VIDEO_ID) err('podcast.videoId wrong (' + P.videoId + ')');
+  if (P.url !== 'https://www.youtube.com/watch?v=' + PODCAST_VIDEO_ID) err('podcast.url wrong (' + P.url + ')');
+  if (P.totalSec !== PODCAST_SEC) err('podcast.totalSec != ' + PODCAST_SEC + ' (' + P.totalSec + ')');
+  if (P.durMin !== PODCAST_DUR_MIN) err('podcast.durMin != ' + PODCAST_DUR_MIN + ' (' + P.durMin + ')');
+  if (P.episodes !== PODCAST_EPISODES) err('podcast.episodes != ' + PODCAST_EPISODES + ' (' + P.episodes + ')');
+}
 if (!Array.isArray(D.levels)) { err('levels missing'); finish(); }
 if (D.levels.length !== 6) err('expected 6 levels, got ' + D.levels.length);
 
@@ -78,7 +102,8 @@ if (D.levels.length !== 6) err('expected 6 levels, got ' + D.levels.length);
 const seenLessonIds = new Set();
 const seenTrackIds = new Set();
 const seenVocab = {};
-let totalTracks = 0, totalLessons = 0, totalEx = 0, totalVocab = 0, totalDialogueLines = 0;
+const seenPodcastEpisodes = new Set();
+let totalTracks = 0, totalBaseTracks = 0, totalPodcastTracks = 0, totalLessons = 0, totalEx = 0, totalVocab = 0, totalDialogueLines = 0;
 const exTypeCount = {};
 EX_TYPES.forEach((t) => { exTypeCount[t] = 0; });
 
@@ -88,17 +113,43 @@ D.levels.forEach((lv, li) => {
   if (!isStr(lv.ar) || !isStr(lv.en) || !isStr(lv.desc)) err(p + ' missing ar/en/desc');
   if (!/^#[0-9a-fA-F]{6}$/.test(lv.color || '')) err(p + ' bad color ' + lv.color);
   if (!Array.isArray(lv.tracks)) { err(p + ' tracks missing'); return; }
-  if (lv.tracks.length !== EXPECT_TRACKS[lv.code]) (partial ? warn : err)(p + ' expected ' + EXPECT_TRACKS[lv.code] + ' tracks, got ' + lv.tracks.length);
-  let lc = 0;
+  const expectedTracks = EXPECT_TRACKS[lv.code] + EXPECT_PODCAST_TRACKS[lv.code];
+  if (lv.tracks.length !== expectedTracks) (partial ? warn : err)(p + ' expected ' + expectedTracks + ' tracks (' + EXPECT_TRACKS[lv.code] + ' base + ' + EXPECT_PODCAST_TRACKS[lv.code] + ' podcast), got ' + lv.tracks.length);
+  let lc = 0, lvBase = 0, lvPodcast = 0;
+  const lvEpisodes = [];
 
   lv.tracks.forEach((t, ti) => {
     const tp = p + '.track[' + t.id + ']';
+    const isPodcast = t.kind === 'podcast';
     totalTracks++;
     if (!/^[a-z0-9]+-t\d+$/.test(t.id || '')) err(tp + ' bad track id');
     if (seenTrackIds.has(t.id)) err(tp + ' duplicate track id');
     seenTrackIds.add(t.id);
     if (t.id && t.id.indexOf(lv.code.toLowerCase() + '-t') !== 0) err(tp + ' id prefix mismatch');
     ['slug', 'icon', 'ar', 'en', 'desc', 'color'].forEach((k) => { if (!isStr(t[k])) err(tp + ' missing ' + k); });
+    if (isPodcast) {
+      lvPodcast++; totalPodcastTracks++;
+      if (ti < EXPECT_TRACKS[lv.code]) err(tp + ' podcast track must come after the ' + EXPECT_TRACKS[lv.code] + ' base tracks');
+      const expectedPID = lv.code.toLowerCase() + '-t' + (EXPECT_TRACKS[lv.code] + lvPodcast);
+      if (t.id !== expectedPID) err(tp + ' podcast track id=' + t.id + ' expected ' + expectedPID);
+      if (!Number.isInteger(t.episode) || t.episode < 1 || t.episode > PODCAST_EPISODES) err(tp + ' episode invalid (' + t.episode + ')');
+      else {
+        if (seenPodcastEpisodes.has(t.episode)) err(tp + ' duplicate podcast episode ' + t.episode);
+        seenPodcastEpisodes.add(t.episode);
+        lvEpisodes.push(t.episode);
+        if (isStr(t.en) && t.en.indexOf('Podcast Ep ' + t.episode + ':') !== 0) err(tp + ' podcast en title mismatch (' + t.en + ')');
+      }
+      if (t.videoId !== PODCAST_VIDEO_ID) err(tp + ' videoId wrong (' + t.videoId + ')');
+      if (!(typeof t.tStart === 'number' && typeof t.tEnd === 'number' && t.tStart >= 0 && t.tStart < t.tEnd && t.tEnd <= PODCAST_SEC)) err(tp + ' tStart/tEnd invalid (' + t.tStart + '..' + t.tEnd + ')');
+      else if (t.tLabel !== fmtTs(t.tStart) + ' – ' + fmtTs(t.tEnd)) err(tp + ' tLabel mismatch (' + t.tLabel + ')');
+      if (t.icon !== 'headphones') err(tp + ' podcast icon must be headphones (' + t.icon + ')');
+      if (isStr(t.ar) && t.ar.indexOf('بودكاست') < 0) err(tp + ' podcast ar title must mention بودكاست');
+      if (!Array.isArray(t.lessons) || t.lessons.length !== 1) err(tp + ' podcast track must have exactly 1 lesson (' + (t.lessons || []).length + ')');
+    } else {
+      lvBase++; totalBaseTracks++;
+      if (t.kind !== undefined) err(tp + ' unexpected track kind (' + t.kind + ')');
+      if (ti >= EXPECT_TRACKS[lv.code]) err(tp + ' base track beyond the expected ' + EXPECT_TRACKS[lv.code] + ' base tracks');
+    }
     if (!Array.isArray(t.lessons) || !t.lessons.length) { err(tp + ' has no lessons'); return; }
 
     t.lessons.forEach((l, idx) => {
@@ -146,22 +197,33 @@ D.levels.forEach((lv, li) => {
       const v = l.sections && l.sections[0] && l.sections[0].video;
       if (!v) err(lp + ' sections[0].video missing');
       else {
-        if (v.id !== VIDEO_ID) err(lp + ' video.id wrong (' + v.id + ')');
-        if (l.story) {
-          /* درس قصة: يجب أن يفتح الفيديو عند توقيت القصة بالضبط، ضمن نطاق فصل المستوى */
-          const st = l.story;
-          if (!(Number.isInteger(st.n) && st.n > 0)) err(lp + ' story.n invalid');
-          if (!(typeof st.t === 'number' && st.t >= CHAPTERS_EXPECT[lv.code] && st.t < 362536)) err(lp + ' story.t out of level range: ' + st.t);
-          if (!isStr(st.titleEn) || !isStr(st.titleAr) || !isStr(st.book) || !isStr(st.rule)) err(lp + ' story missing title/book/rule');
-          if (v.t !== st.t) err(lp + ' video.t=' + v.t + ' expected story.t=' + st.t);
-        } else if (v.t !== CHAPTERS_EXPECT[lv.code]) err(lp + ' video.t=' + v.t + ' expected ' + CHAPTERS_EXPECT[lv.code]);
+        if (isPodcast) {
+          if (l.story !== null) err(lp + ' podcast lesson story must be null');
+          if (v.id !== PODCAST_VIDEO_ID) err(lp + ' podcast video.id wrong (' + v.id + ')');
+          if (v.t !== t.tStart) err(lp + ' podcast video.t=' + v.t + ' expected track.tStart=' + t.tStart);
+          if (v.dur !== PODCAST_DUR_MIN) err(lp + ' podcast video.dur != ' + PODCAST_DUR_MIN + ' (' + v.dur + ')');
+        } else {
+          if (v.id !== VIDEO_ID) err(lp + ' video.id wrong (' + v.id + ')');
+          if (l.story) {
+            /* درس قصة: يجب أن يفتح الفيديو عند توقيت القصة بالضبط، ضمن نطاق فصل المستوى */
+            const st = l.story;
+            if (!(Number.isInteger(st.n) && st.n > 0)) err(lp + ' story.n invalid');
+            if (!(typeof st.t === 'number' && st.t >= CHAPTERS_EXPECT[lv.code] && st.t < 362536)) err(lp + ' story.t out of level range: ' + st.t);
+            if (!isStr(st.titleEn) || !isStr(st.titleAr) || !isStr(st.book) || !isStr(st.rule)) err(lp + ' story missing title/book/rule');
+            if (v.t !== st.t) err(lp + ' video.t=' + v.t + ' expected story.t=' + st.t);
+          } else if (v.t !== CHAPTERS_EXPECT[lv.code]) err(lp + ' video.t=' + v.t + ' expected ' + CHAPTERS_EXPECT[lv.code]);
+          if (v.dur !== 6042) err(lp + ' video.dur != 6042');
+        }
         if (v.main !== true) err(lp + ' video.main not true');
         if (!isStr(v.title) || !isStr(v.channel) || !isStr(v.why)) err(lp + ' video missing title/channel/why');
-        if (v.dur !== 6042) err(lp + ' video.dur != 6042');
         if (v.lang !== 'ar') err(lp + ' video.lang != ar');
       }
+      const expectedSourceVideo = isPodcast ? PODCAST_VIDEO_ID : VIDEO_ID;
       if (!Array.isArray(l.sources) || l.sources.length < 1) err(lp + ' sources missing');
-      else l.sources.forEach((s, si) => { if (s.videoId !== VIDEO_ID) err(lp + '.sources[' + si + '] videoId wrong'); if (!isStr(s.title) || !isStr(s.channel) || !isStr(s.why)) err(lp + '.sources[' + si + '] missing fields'); });
+      else l.sources.forEach((s, si) => {
+        if (s.videoId !== expectedSourceVideo) err(lp + '.sources[' + si + '] videoId wrong (' + s.videoId + ' expected ' + expectedSourceVideo + ')');
+        if (!isStr(s.title) || !isStr(s.channel) || !isStr(s.why)) err(lp + '.sources[' + si + '] missing fields');
+      });
 
       /* التمارين */
       if (!Array.isArray(l.exercises) || l.exercises.length < 8) { err(lp + ' exercises < 8 (' + (l.exercises || []).length + ')'); return; }
@@ -233,8 +295,14 @@ D.levels.forEach((lv, li) => {
       EX_TYPES.forEach((k) => { if (!seenTypes.has(k)) err(lp + ' missing exercise type: ' + k); });
     });
   });
-  if (lc !== EXPECT_LESSONS[lv.code]) (partial ? warn : err)(p + ' expected ' + EXPECT_LESSONS[lv.code] + ' lessons, got ' + lc);
+  if (lvEpisodes.join(',') !== EXPECT_PODCAST_EPISODES[lv.code].join(',')) err(p + ' podcast episodes order=[' + lvEpisodes.join(',') + '] expected [' + EXPECT_PODCAST_EPISODES[lv.code].join(',') + ']');
+  const expectedLessons = EXPECT_LESSONS[lv.code] + EXPECT_PODCAST_TRACKS[lv.code];
+  if (lc !== expectedLessons) (partial ? warn : err)(p + ' expected ' + expectedLessons + ' lessons (' + EXPECT_LESSONS[lv.code] + ' base + ' + EXPECT_PODCAST_TRACKS[lv.code] + ' podcast), got ' + lc);
 });
+if (totalBaseTracks !== 42) err('expected 42 base tracks, got ' + totalBaseTracks);
+if (totalPodcastTracks !== 22) err('expected 22 podcast tracks, got ' + totalPodcastTracks);
+if (seenPodcastEpisodes.size !== PODCAST_EPISODES) err('expected ' + PODCAST_EPISODES + ' podcast episodes, got ' + seenPodcastEpisodes.size);
+for (let ep = 1; ep <= PODCAST_EPISODES; ep++) { if (!seenPodcastEpisodes.has(ep)) err('podcast episode ' + ep + ' missing'); }
 
 /* ---------- فحص نصي شامل ---------- */
 const FORBIDDEN_KEYS = /"(tFr|exFr|exFr|fr)"\s*:/;
@@ -251,20 +319,22 @@ if (frenchAccents) {
 ['français', 'bonjour', 'merci beaucoup', "c'est", "j'ai", "qu'est", 'vous êtes', 'nous sommes'].forEach((w) => {
   if (raw.toLowerCase().includes(w)) err('data contains French text: ' + w);
 });
-/* كل روابط يوتيوب/معرفات الفيديو يجب أن تكون للفيديو المرجعي فقط */
+/* كل روابط يوتيوب/معرفات الفيديو يجب أن تكون للفيديو المرجعي أو فيديو البودكاست فقط */
 const ids = new Set();
 const idMatches = raw.match(/"videoId":"([^"]+)"/g) || [];
 idMatches.forEach((m) => ids.add(m));
 const videoIdProps = raw.match(/"id":"([A-Za-z0-9_-]{11})"/g) || [];
 videoIdProps.forEach((m) => ids.add(m));
-[...ids].forEach((x) => { if (!x.includes(VIDEO_ID)) err('unexpected video id in data: ' + x); });
+const allowedVideo = (x) => ALLOWED_VIDEO_IDS.some((vid) => x.indexOf(vid) >= 0);
+[...ids].forEach((x) => { if (!allowedVideo(x)) err('unexpected video id in data: ' + x); });
 const urls = raw.match(/https?:\/\/[^"\\]+/g) || [];
-urls.forEach((u) => { if (u.indexOf('youtube.com') >= 0 && u.indexOf(VIDEO_ID) < 0) err('unexpected youtube URL: ' + u); });
+urls.forEach((u) => { if (u.indexOf('youtube.com') >= 0 && !allowedVideo(u)) err('unexpected youtube URL: ' + u); });
 
 /* ---------- النتيجة ---------- */
 function printSummary() {
   const vocabDup = Object.entries(seenVocab).filter(([, c]) => c > 1).length;
   console.log('levels=' + (D.levels || []).length + ' tracks=' + totalTracks + ' lessons=' + totalLessons + ' exercises=' + totalEx + ' vocab=' + totalVocab + ' dialogueLines=' + totalDialogueLines);
+  console.log('tracks: base=' + totalBaseTracks + ' podcast=' + totalPodcastTracks + ' (episodes=' + seenPodcastEpisodes.size + ')');
   console.log('exercise types: ' + EX_TYPES.map((t) => t + '=' + exTypeCount[t]).join(' '));
   console.log('unique vocab terms: ' + Object.keys(seenVocab).length + ' (terms repeated in >1 lesson: ' + vocabDup + ')');
   console.log('data.js size: ' + (raw.length / 1024).toFixed(1) + ' KB');

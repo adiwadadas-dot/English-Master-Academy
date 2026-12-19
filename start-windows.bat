@@ -14,7 +14,7 @@ if /i "%~1"=="--direct" set "MODE=direct"
 
 echo ================================================================
 echo   English Master Academy v2.0 - Learn English A0 to C1 (Arabic UI)
-echo   210 lessons - 1,890 exercises - 2,255 vocabulary - Offline PWA
+echo   232 lessons - 2,110 exercises - 2,579 vocabulary - Offline PWA
 echo   Local Server + Wi-Fi / Hotspot Sharing + Presentation Deck
 echo ================================================================
 echo.
@@ -42,8 +42,8 @@ if not exist "presentation.html" echo [i] Note: presentation.html not found - th
 rem --- optional argument: "start-windows.bat rebuild" forces a data rebuild ---
 if "%FORCE_BUILD%"=="1" goto :build
 
-rem --- rebuild js\data.js automatically if it is missing or older than tools\levels ---
-node -e "const fs=require('fs'),p=require('path');const d=path.join('js','data.js');if(!fs.existsSync(d)||fs.statSync(d).size<1000)process.exit(1);const dir=path.join('tools','levels');if(!fs.existsSync(dir))process.exit(0);const dt=fs.statSync(d).mtimeMs;const ls=fs.readdirSync(dir).filter(f=>f.endsWith('.js')).map(f=>fs.statSync(p.join(dir,f)).mtimeMs);process.exit(ls.length&&Math.max(0,...ls)>dt?1:0)"
+rem --- rebuild js\data.js automatically if it is missing or older than tools\levels or tools\podcast ---
+node -e "const fs=require('fs'),p=require('path');const d=path.join('js','data.js');if(!fs.existsSync(d)||fs.statSync(d).size<1000)process.exit(1);const dirs=[path.join('tools','levels'),path.join('tools','podcast')].filter(x=>fs.existsSync(x));if(!dirs.length)process.exit(0);const dt=fs.statSync(d).mtimeMs;let newest=0;dirs.forEach(dir=>fs.readdirSync(dir).filter(f=>f.endsWith('.js')||f.endsWith('.json')).forEach(f=>{newest=Math.max(newest,fs.statSync(p.join(dir,f)).mtimeMs);}));process.exit(newest>dt?1:0)"
 if errorlevel 1 goto :build
 if not exist "js\data.js" goto :build
 goto :start_server

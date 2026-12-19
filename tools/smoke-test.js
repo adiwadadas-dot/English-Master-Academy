@@ -97,6 +97,7 @@ async function main() {
   });
   const send = (method, params) => new Promise((res, rej) => { const id = ++msgId; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params: params || {} })); });
   await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   /* ننتقل دائماً إلى التطبيق بعد ربط الجلسة لضمان تحميل الصفحة الصحيحة */
   await send('Page.navigate', { url: base });
 
@@ -141,6 +142,35 @@ async function main() {
     await go('#/level/A1'); check('A1 level page shows all ' + a1Tracks + ' tracks', await ev('document.querySelectorAll(".view .course-row").length') === a1Tracks, await ev('document.querySelectorAll(".view .course-row").length'));
     const a1t1Lessons = await ev('window.EMA_DATA.levels.find(function(l){return l.code==="A1";}).tracks[0].lessons.length');
     await go('#/track/a1-t1'); check('a1-t1 track page shows all ' + a1t1Lessons + ' lessons', await ev('document.querySelectorAll(".view .lesson-item").length') === a1t1Lessons, await ev('document.querySelectorAll(".view .lesson-item").length'));
+    /* بودكاست «10 ساعات لتعلم الإنجليزية من الصفر» — التوزيع حسب الصعوبة */
+    const podInfo = JSON.parse(await ev('(function(){var out={tracks:0,byLevel:{},eps:[],ok:true}; window.EMA_DATA.levels.forEach(function(lv){var pt=lv.tracks.filter(function(t){return t.kind==="podcast";}); out.byLevel[lv.code]=pt.length; out.tracks+=pt.length; pt.forEach(function(t){out.eps.push(t.episode); if(t.lessons.length!==1||t.icon!=="headphones"||t.videoId!=="V4K5F1LW-Og"||typeof t.tStart!=="number"||typeof t.tEnd!=="number")out.ok=false;}); var idx=lv.tracks.map(function(t){return t.kind==="podcast"?1:0;}).join(""); if(idx.indexOf("10")>=0)out.ok=false;}); out.meta=!!(window.EMA_DATA.podcast&&window.EMA_DATA.podcast.videoId==="V4K5F1LW-Og"&&window.EMA_DATA.podcast.episodes===22&&window.EMA_DATA.podcast.totalSec===37873&&window.EMA_DATA.podcast.durMin===631); return JSON.stringify(out);})()'));
+    check('podcast: 22 tracks after base tracks, distribution A0=1 A1=4 A2=4 B1=9 B2=4 C1=0, top-level meta', podInfo.tracks === 22 && podInfo.ok === true && podInfo.meta === true && podInfo.byLevel.A0 === 1 && podInfo.byLevel.A1 === 4 && podInfo.byLevel.A2 === 4 && podInfo.byLevel.B1 === 9 && podInfo.byLevel.B2 === 4 && podInfo.byLevel.C1 === 0, JSON.stringify(podInfo));
+
+    /* ---------- 2b) بودكاست 10 ساعات: المستوى + الدرس + الفيديو + التمارين ---------- */
+    console.log('\n[2b] Podcast episodes (10-hour podcast) — level, lesson, video');
+    await go('#/level/A0', '!!document.querySelector(".course-hero")');
+    const a0PodRow = JSON.parse(await ev('(function(){var rows=Array.from(document.querySelectorAll(".view .course-row")); var row=rows[7]; var a=row?(row.closest("a")||row.querySelector("a")):null; return JSON.stringify({rows:rows.length, text:row?row.textContent.replace(/\\s+/g," ").trim():"", href:row?(row.getAttribute("href")||(row.closest("a")||{getAttribute:function(){return "";}}).getAttribute("href")||""):""});})()'));
+    check('A0 level page lists the podcast episode as 8th track', a0PodRow.rows === 8 && a0PodRow.text.indexOf('بودكاست') >= 0 && a0PodRow.text.indexOf('التعريف بنفسك') >= 0 && (a0PodRow.href === '#/track/a0-t8' || a0PodRow.text.indexOf('a0-t8') >= 0), JSON.stringify(a0PodRow));
+    await go('#/lesson/a0-t8-l1', '!!document.querySelector(".lesson-header h1")');
+    const podLesson = JSON.parse(await ev('JSON.stringify({h1:document.querySelector(".lesson-header h1").textContent.replace(/\\s+/g," ").trim(), yt:(document.querySelector(".video-player")||{dataset:{}}).dataset.yt, vt:(document.querySelector(".video-player")||{dataset:{}}).dataset.vt, ext:((document.querySelector(".vp-ext")||{getAttribute:function(){return "";}}).getAttribute("href")||""), srcHref:((document.querySelector(".src-item a")||{getAttribute:function(){return "";}}).getAttribute("href")||""), vocab:document.querySelectorAll(".vocab-card").length, pron:document.querySelectorAll(".pron-table tbody tr").length, dlg:document.querySelectorAll(".dlg-line").length, exCount:(function(){var r=null;window.EMA_DATA.levels.forEach(function(lv){lv.tracks.forEach(function(t){t.lessons.forEach(function(l){if(l.id==="a0-t8-l1")r=l;});});});return r?r.exercises.length:0;})()})'));
+    check('podcast lesson a0-t8-l1 renders with its Arabic title', podLesson.h1.indexOf('التعريف بنفسك') >= 0, podLesson.h1);
+    check('podcast lesson video uses V4K5F1LW-Og at its episode start (120s)', podLesson.yt === 'V4K5F1LW-Og' && podLesson.vt === '120', podLesson.yt + '@' + podLesson.vt);
+    check('podcast lesson external link opens V4K5F1LW-Og at 120s', podLesson.ext === 'https://www.youtube.com/watch?v=V4K5F1LW-Og&t=120s', podLesson.ext);
+    check('podcast lesson sources link to V4K5F1LW-Og', podLesson.srcHref.indexOf('youtube.com/watch?v=V4K5F1LW-Og') >= 0, podLesson.srcHref);
+    check('podcast lesson renders vocab >= 8, pron >= 4, dialogue lines >= 5 and 10 exercises', podLesson.vocab >= 8 && podLesson.pron >= 4 && podLesson.dlg >= 5 && podLesson.exCount === 10, JSON.stringify({ vocab: podLesson.vocab, pron: podLesson.pron, dlg: podLesson.dlg, ex: podLesson.exCount }));
+    await go('#/ex/a0-t8-l1', '!!document.querySelector(".quiz-card")');
+    const podQuiz = JSON.parse(await ev('JSON.stringify({n:(document.querySelector(".quiz-top .qnum")||{}).textContent.trim(), opts:document.querySelectorAll(".quiz-card .opt").length})'));
+    check('podcast lesson exercise flow starts at 1 / 10 with 4 options', podQuiz.n.indexOf('1 / 10') === 0 && podQuiz.opts === 4, JSON.stringify(podQuiz));
+    /* الدفعة الثانية: حلقتا EP18 (B1) و EP22 (B2) */
+    await go('#/lesson/b1-t16-l1', '!!document.querySelector(".lesson-header h1")');
+    const pod2B1 = JSON.parse(await ev('JSON.stringify({h1:document.querySelector(".lesson-header h1").textContent.replace(/\\s+/g," ").trim(), yt:(document.querySelector(".video-player")||{dataset:{}}).dataset.yt, vt:(document.querySelector(".video-player")||{dataset:{}}).dataset.vt, ext:((document.querySelector(".vp-ext")||{getAttribute:function(){return "";}}).getAttribute("href")||""), vocab:document.querySelectorAll(".vocab-card").length, dlg:document.querySelectorAll(".dlg-line").length, ex:Array.from(document.querySelectorAll(".lesson-tabs .tab-chip")).length})'));
+    check('batch-2 podcast b1-t16-l1 (EP18) renders in Arabic with V4K5F1LW-Og at 27929s', pod2B1.h1.indexOf('موعد') >= 0 && pod2B1.yt === 'V4K5F1LW-Og' && pod2B1.vt === '27929' && pod2B1.ext === 'https://www.youtube.com/watch?v=V4K5F1LW-Og&t=27929s' && pod2B1.vocab >= 8 && pod2B1.dlg >= 5, JSON.stringify(pod2B1));
+    await go('#/lesson/b2-t11-l1', '!!document.querySelector(".lesson-header h1")');
+    const pod2B2 = JSON.parse(await ev('JSON.stringify({h1:document.querySelector(".lesson-header h1").textContent.replace(/\\s+/g," ").trim(), yt:(document.querySelector(".video-player")||{dataset:{}}).dataset.yt, vt:(document.querySelector(".video-player")||{dataset:{}}).dataset.vt, vocab:document.querySelectorAll(".vocab-card").length, dlg:document.querySelectorAll(".dlg-line").length})'));
+    check('batch-2 podcast b2-t11-l1 (EP22) renders in Arabic with V4K5F1LW-Og at 35666s', pod2B2.h1.indexOf('الاختبارات') >= 0 && pod2B2.yt === 'V4K5F1LW-Og' && pod2B2.vt === '35666' && pod2B2.vocab >= 8 && pod2B2.dlg >= 5, JSON.stringify(pod2B2));
+    await go('#/ex/b2-t11-l1', '!!document.querySelector(".quiz-card")');
+    const pod2Quiz = JSON.parse(await ev('JSON.stringify({n:(document.querySelector(".quiz-top .qnum")||{}).textContent.trim(), opts:document.querySelectorAll(".quiz-card .opt").length})'));
+    check('batch-2 podcast lesson exercise flow starts at 1 / 10 with 4 options', pod2Quiz.n.indexOf('1 / 10') === 0 && pod2Quiz.opts === 4, JSON.stringify(pod2Quiz));
 
     /* ---------- 3) الدرس + الفيديو ---------- */
     console.log('\n[3] Lesson page + video embedding');
@@ -268,13 +298,68 @@ async function main() {
     check('home stats show 1 completed lesson', await ev('document.querySelectorAll(".view .stat b")[0].textContent') === '1', await ev('document.querySelectorAll(".view .stat b")[0].textContent'));
     check('no "حدث خطأ" error banner', homeAfter.indexOf('حدث خطأ') < 0);
 
+    /* ---------- 8b) إتاحة الوصول: المعالم، العناوين، التركيز، اللغة، أشرطة التقدم، اللمس ---------- */
+    console.log('\n[8b] Accessibility landmarks, titles, focus, lang, progress & touch targets');
+    await go('#/levels', '!!document.querySelector(".view h1")');
+    const a11yBase = JSON.parse(await ev('JSON.stringify({skip:!!document.querySelector("a.skip-link[href=\\"#mainContent\\"]"), main:!!document.querySelector("main#mainCol #mainContent"), appLive:document.querySelector("#app").hasAttribute("aria-live"), ann:!!document.querySelector("#routeAnnounce.sr-only[role=\\"status\\"]"), toast:(function(){var t=document.querySelector("#toastWrap");return t.getAttribute("role")+"/"+t.getAttribute("aria-live");})()})'));
+    check('landmarks: skip link + main#mainCol + #mainContent; #app is not a live region; polite toast/route status', a11yBase.skip === true && a11yBase.main === true && a11yBase.appLive === false && a11yBase.ann === true && a11yBase.toast === 'status/polite', JSON.stringify(a11yBase));
+    check('route updates document.title from the page heading', (await ev('document.title')) === 'المستويات — أكاديمية إتقان الإنجليزية', await ev('document.title'));
+    await ev('document.querySelector(".skip-link").focus(); true');
+    await sleep(260);
+    const skipRes = JSON.parse(await ev('(function(){var s=document.querySelector(".skip-link"); var a=s.getBoundingClientRect(); var before={top:Math.round(a.top), h:Math.round(a.height), hash:location.hash}; s.click(); return JSON.stringify({before:before, afterHash:location.hash, active:document.activeElement && document.activeElement.id});})()'));
+    check('skip link reveals on focus and jumps to #mainContent without changing the hash', skipRes.before.top >= 0 && skipRes.before.top <= 20 && skipRes.before.h >= 39 && skipRes.afterHash === '#/levels' && skipRes.active === 'mainContent', JSON.stringify(skipRes));
+    await go('#/lesson/a1-t1-l1', '!!document.querySelector(".lesson-header h1")');
+    const rFocus = JSON.parse(await ev('JSON.stringify({title:document.title, active:document.activeElement.tagName, tab:document.activeElement.getAttribute("tabindex"), h1:document.querySelector(".lesson-header h1").textContent.replace(/\\s+/g," ").trim()})'));
+    check('route change moves focus to the lesson heading and sets its title', rFocus.active === 'H1' && rFocus.tab === '-1' && rFocus.title === rFocus.h1 + ' — أكاديمية إتقان الإنجليزية', JSON.stringify(rFocus));
+    const langEn = JSON.parse(await ev('JSON.stringify({en:document.querySelectorAll(".view [lang=\\"en\\"]").length, bad:Array.from(document.querySelectorAll(".view .en-txt, .view .en-stem, .view .rv-en, .view .big-en")).filter(function(e){return !e.closest("[lang=\\"en\\"]");}).length, dir:Array.from(document.querySelectorAll(".view [lang=\\"en\\"]")).filter(function(e){return e.getAttribute("dir")!=="ltr";}).length})'));
+    check('English content is tagged lang="en" dir="ltr" (no untagged .en-txt/.en-stem)', langEn.en >= 20 && langEn.bad === 0 && langEn.dir === 0, JSON.stringify(langEn));
+    const chipsInfo = JSON.parse(await ev('(function(){var cs=Array.from(document.querySelectorAll(".tabs .tab-chip")); var ok=cs.every(function(c){return !!c.getAttribute("aria-controls") && !!document.getElementById(c.getAttribute("aria-controls"));}); var first=cs[0], second=cs[1]; second.click(); var immediately={second:second.getAttribute("aria-current"), first:first.getAttribute("aria-current"), on:document.querySelectorAll(".tab-chip.on").length}; return JSON.stringify({n:cs.length, ok:ok, immediately:immediately});})()'));
+    await sleep(500);
+    const chipsAfter = JSON.parse(await ev('JSON.stringify({on:document.querySelectorAll(".tab-chip.on").length, cur:document.querySelectorAll(".tab-chip[aria-current=\\"location\\"]").length, same:(function(){var a=document.querySelector(".tab-chip.on"), b=document.querySelector(".tab-chip[aria-current=\\"location\\"]"); return !!a && a===b;})()})'));
+    check('lesson section chips expose aria-controls and a single synced aria-current on click/scroll', chipsInfo.n >= 7 && chipsInfo.ok === true && chipsInfo.immediately.second === 'location' && chipsInfo.immediately.first === null && chipsInfo.immediately.on === 1 && chipsAfter.on === 1 && chipsAfter.cur === 1 && chipsAfter.same === true, JSON.stringify({ chipsInfo: chipsInfo, chipsAfter: chipsAfter }));
+    await go('#/', '!!document.querySelector(".hero")');
+    const pb = JSON.parse(await ev('(function(){var bs=Array.from(document.querySelectorAll("#app .bar")); return JSON.stringify({n:bs.length, bad:bs.filter(function(b){return b.getAttribute("role")!=="progressbar" || b.getAttribute("aria-valuemin")!=="0" || b.getAttribute("aria-valuemax")!=="100" || !b.getAttribute("aria-valuenow") || !b.getAttribute("aria-label");}).length, label:bs[0]?bs[0].getAttribute("aria-label"):""});})()'));
+    check('progress bars expose role=progressbar with min/max/now and Arabic labels', pb.n >= 6 && pb.bad === 0 && pb.label.indexOf('تقدم') >= 0, JSON.stringify(pb));
+    await go('#/level/A2', '!!document.querySelector(".course-hero")');
+    const tbA = JSON.parse(await ev('JSON.stringify({on:document.querySelectorAll("#tabbar .tab.on").length, nav:(document.querySelector("#tabbar .tab.on")||{dataset:{}}).dataset.nav, cur:(document.querySelector("#tabbar .tab.on")||{getAttribute:function(){return null;}}).getAttribute("aria-current"), sb:document.querySelectorAll(".sidebar a[aria-current=\\"page\\"]").length})'));
+    check('tabbar mirrors level-family routes (levels tab on + aria-current, sidebar marks levels + A2)', tbA.on === 1 && tbA.nav === 'levels' && tbA.cur === 'page' && tbA.sb === 2, JSON.stringify(tbA));
+    await go('#/lesson/a1-t1-l1', '!!document.querySelector(".src-item a")');
+    const tgS = JSON.parse(await ev('(function(){var a=document.querySelector(".src-item a"); var r=a.getBoundingClientRect(); return JSON.stringify({h:Math.round(r.height), href:a.href.indexOf("youtube.com/watch?v=")>=0});})()'));
+    check('lesson source (YouTube) links meet the 24px minimum touch height', tgS.h >= 24 && tgS.href === true, JSON.stringify(tgS));
+
+    /* ---------- 8c) حالة الخيارات وإدارة التركيز والتباين ---------- */
+    console.log('\n[8c] Quiz option state, focus management & contrast');
+    const mcqLesson = await ev('(function(){for(var i=0;i<window.EMA_DATA.levels.length;i++){var lv=window.EMA_DATA.levels[i];for(var j=0;j<lv.tracks.length;j++){var t=lv.tracks[j];for(var k=0;k<t.lessons.length;k++){var l=t.lessons[k];if(l.exercises[0]&&l.exercises[0].t==="mcq"&&l.exercises.length>1)return l.id;}}}return "";})()');
+    await go('#/ex/' + mcqLesson, '!!document.querySelector("#quizWrap .opt")');
+    await ev('document.querySelector("#quizWrap .opt").click(); true');
+    const optSel = JSON.parse(await ev('(function(){var os=Array.from(document.querySelectorAll("#quizWrap .opt")); return JSON.stringify({pressed:os.filter(function(o){return o.getAttribute("aria-pressed")==="true";}).length, allHave:os.every(function(o){return o.hasAttribute("aria-pressed");}), focus:document.activeElement===os[0]});})()'));
+    check('quiz options expose aria-pressed with exactly one selected, keeping focus on the chosen option', optSel.pressed === 1 && optSel.allHave === true && optSel.focus === true, JSON.stringify(optSel));
+    await click('#qConfirm');
+    await waitFor('!!document.querySelector("#qNext")', 4000, 'qNext after confirm');
+    const optAfter = JSON.parse(await ev('(function(){var right=document.querySelector("#quizWrap .opt.right"), wrong=document.querySelector("#quizWrap .opt.wrong"), n=document.querySelector("#qNext"); return JSON.stringify({right:right?(right.textContent.indexOf("الإجابة الصحيحة")>=0):false, wrong:wrong?(wrong.textContent.indexOf("إجابتك (خاطئة)")>=0):true, disabled:Array.from(document.querySelectorAll("#quizWrap .opt")).every(function(o){return o.disabled;}), focusNext:document.activeElement===n});})()'));
+    check('after confirming, options announce correct/your answer for screen readers and focus moves to «التالي»', optAfter.right === true && optAfter.wrong === true && optAfter.disabled === true && optAfter.focusNext === true, JSON.stringify(optAfter));
+    await click('#qNext');
+    await sleep(200);
+    const nextQ = JSON.parse(await ev('JSON.stringify({focusCard:document.activeElement===document.querySelector("#quizWrap .quiz-card"), qnum:(document.querySelector("#quizWrap .qnum")||{}).textContent||""})'));
+    check('moving to the next exercise focuses the new question card (2 / n)', nextQ.focusCard === true && nextQ.qnum.indexOf('2 /') === 0, JSON.stringify(nextQ));
+    await go('#/placement', '!!document.querySelector("#quizWrap .opt")');
+    await ev('document.querySelectorAll("#quizWrap .opt")[1].click(); true');
+    const plSel = JSON.parse(await ev('(function(){var os=Array.from(document.querySelectorAll("#quizWrap .opt")); return JSON.stringify({pressed:os.filter(function(o){return o.getAttribute("aria-pressed")==="true";}).length, total:os.length, focus:document.activeElement===os[1]});})()'));
+    check('placement options also expose a single aria-pressed selection', plSel.pressed === 1 && plSel.total >= 3 && plSel.focus === true, JSON.stringify(plSel));
+    await go('#/lesson/a1-t1-l1', '!!document.querySelector(".lesson-header h1")');
+    const sbLv = JSON.parse(await ev('JSON.stringify({lv:(document.querySelector(".sidebar a.sb-track.on")||{getAttribute:function(){return null;}}).getAttribute("href"), cur:(document.querySelector(".sidebar a.sb-track.on")||{getAttribute:function(){return null;}}).getAttribute("aria-current"), nav:(document.querySelector(".sidebar a.sb-link.on")||{getAttribute:function(){return null;}}).getAttribute("href"), navCur:(document.querySelector(".sidebar a.sb-link.on")||{getAttribute:function(){return null;}}).getAttribute("aria-current")})'));
+    check('lesson page highlights both المستويات and its level (A1) in the sidebar', sbLv.lv === '#/level/A1' && sbLv.cur === 'page' && sbLv.nav === '#/levels' && sbLv.navCur === 'page', JSON.stringify(sbLv));
+    await go('#/', '!!document.querySelector(".hero")');
+    const contrast = JSON.parse(await ev('(function(){var html=document.documentElement, had=html.classList.contains("dark"); if(had) html.classList.remove("dark"); var cs=getComputedStyle(html); var hex=function(n){n=(n||"").trim(); if(n.charAt(0)!=="#") return null; if(n.length===4) n="#" + n[1]+n[1]+n[2]+n[2]+n[3]+n[3]; return [parseInt(n.slice(1,3),16),parseInt(n.slice(3,5),16),parseInt(n.slice(5,7),16)];}; var lum=function(c){var a=c.map(function(v){v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}); return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];}; var f=hex(cs.getPropertyValue("--faint")), b=hex(cs.getPropertyValue("--bg")); var L1=lum(f), L2=lum(b); var ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05); if(had) html.classList.add("dark"); return JSON.stringify({faint:cs.getPropertyValue("--faint").trim(), bg:cs.getPropertyValue("--bg").trim(), ratio:Math.round(ratio*100)/100});})()'));
+    check('light-mode --faint text reaches WCAG AA contrast (>= 4.5) on the page background', contrast.ratio >= 4.5, JSON.stringify(contrast));
+
     /* ---------- 9) ملفات PWA والأصول ---------- */
     console.log('\n[9] Assets / PWA files');
     const mf = await (await fetch('http://127.0.0.1:' + port + '/manifest.webmanifest')).json();
     check('manifest name/start_url', !!mf.name && mf.start_url === './index.html' && mf.display === 'standalone', JSON.stringify({ name: mf.name, start: mf.start_url, display: mf.display }));
     const swRes = await fetch('http://127.0.0.1:' + port + '/sw.js');
     const swTxt = await swRes.text();
-    check('sw.js served and cache name is v2', swRes.status === 200 && swTxt.indexOf('ema-static-v2') >= 0);
+    check('sw.js served and cache name is v5', swRes.status === 200 && swTxt.indexOf('ema-static-v5') >= 0 && swTxt.indexOf('ema-static-v4') < 0, (swTxt.match(/const CACHE = '[^']+'/) || [''])[0]);
     /* تحقق من وجود كل الملفات المذكورة في sw.js */
     const assetsMatch = swTxt.match(/const ASSETS = \[([\s\S]*?)\];/);
     const assetList = assetsMatch ? Array.from(assetsMatch[1].matchAll(/'\.\/([^']*)'/g)).map((m) => m[1]) : [];

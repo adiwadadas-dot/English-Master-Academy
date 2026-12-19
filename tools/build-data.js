@@ -9,6 +9,8 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const LEVEL_FILES = ['a0.js', 'a1.js', 'a2.js', 'b1.js', 'b2.js', 'c1.js'];
+const podcastBuilder = require('./podcast/build');
+const { PODCAST } = require('./podcast/meta');
 
 /* ---------- بيانات الفيديو المرجعي (موثّقة من صفحة يوتيوب) ---------- */
 const VIDEO_ID = 'nSrjNHK6slw';
@@ -143,6 +145,11 @@ function main() {
   });
   levels.sort((a, b) => a.order - b.order);
 
+  /* إلحاق مسارات بودكاست «10 ساعات لتعلم الإنجليزية من الصفر» (الدفعة الأولى) بعد مسارات كل مستوى */
+  levels.forEach((lv) => {
+    podcastBuilder.tracksForLevel(lv.code, lv.color).forEach((t) => lv.tracks.push(t));
+  });
+
   const data = {
     app: 'english-master-academy',
     version: 1,
@@ -157,6 +164,17 @@ function main() {
       totalSec: DURATION_SEC,
       desc: SOURCE_DESC,
       chapters: CHAPTERS
+    },
+    podcast: {
+      title: PODCAST.title,
+      channel: PODCAST.channel,
+      videoId: PODCAST.videoId,
+      url: PODCAST.url,
+      totalSec: PODCAST.totalSec,
+      durMin: PODCAST.durMin,
+      durationLabel: PODCAST.durationLabel,
+      episodes: PODCAST.episodes,
+      desc: 'الحلقات 1–22 من بودكاست «10 ساعات لتعلم الإنجليزية من الصفر» من قناة «دليلك للانجليزي» للأستاذ عبدالرحمن حجازي، موزعة على المستويات حسب الصعوبة الفعلية لكل حلقة (A0 → B2) ومدمجة كمسارات مستقلة بعد مسارات كل مستوى. كل حلقة درس كامل: شرح وأمثلة ونطق ومفردات وقاعدة وحواران وتمارين، مع فتح الفيديو عند بداية الحلقة بالثاني الدقيق.'
     },
     levels: levels
   };

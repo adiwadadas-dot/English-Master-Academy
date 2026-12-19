@@ -13,7 +13,7 @@
   --border-strong: #D5C6A8;
   --ink: #1D2B28;
   --muted: #64716C;
-  --faint: #98A29D;
+  --faint: #626E69;
   --primary: #0B7A70;
   --primary-deep: #075E57;
   --primary-soft: #DCF2EE;
@@ -666,6 +666,23 @@ footer.appfoot { margin-top: 40px; font-size: 11px; line-height: 2.1; }
   .xp-chip { height: 32px; padding: 0 8px; font-size: 11px; gap: 3px; border-radius: 10px; }
   .icon-btn { width: 36px; height: 36px; border-radius: 11px; }
 }
+
+/* ---------- accessibility primitives + inline link targets (Stage 10) ---------- */
+.skip-link {
+  position: fixed; inset-inline-start: 14px; top: -72px; z-index: 500;
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 18px;
+  border-radius: 12px; background: var(--primary); color: var(--on-primary);
+  font-weight: 700; font-size: 13px; box-shadow: var(--shadow-lg);
+  transition: top .18s var(--ease);
+}
+.skip-link:focus { top: 12px; outline: 2px solid var(--gold); outline-offset: 2px; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+#mainCol:focus, #mainContent:focus { outline: none; }
+.quiz-card:focus, .order-line:focus { outline: none; }
+.src-item a { display: inline-block; padding: 5px 0; line-height: 1.6; }
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

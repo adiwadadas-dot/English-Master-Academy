@@ -4,12 +4,12 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>أكاديمية إتقان الإنجليزية — من A0 إلى C1</title>
-<meta name="description" content="تطبيق مستقل لتعلم الإنجليزية بالعربية انطلاقاً من فيديو «100 ساعة إنجليزي»: 6 مستويات (A0→C1)، 210 دروس بأسلوب القصص، 1890 تمريناً تفاعلياً، مراجعة ذكية ونطق صوتي — يعمل دون إنترنت"/>
+<meta name="description" content="تطبيق مستقل لتعلم الإنجليزية بالعربية انطلاقاً من فيديو «100 ساعة إنجليزي»: 6 مستويات (A0→C1)، 232 درساً (210 دروس قصص + 22 حلقة بودكاست)، 2110 تمرين تفاعلي، مراجعة ذكية ونطق صوتي — يعمل دون إنترنت"/>
 <meta name="author" content="English Master Academy"/>
 <meta name="theme-color" content="#0B7A70"/>
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="أكاديمية إتقان الإنجليزية — من A0 إلى C1"/>
-<meta property="og:description" content="210 دروس · 1890 تمريناً · 6 مستويات · فيديوهات موثّقة بتوقيتاتها · يعمل دون إنترنت"/>
+<meta property="og:description" content="232 درساً · 2110 تمريناً · 6 مستويات · بودكاست 10 ساعات · فيديوهات موثّقة بتوقيتاتها · يعمل دون إنترنت"/>
 <meta property="og:image" content="icons/og-cover.png"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="mobile-web-app-capable" content="yes"/>
@@ -26,7 +26,8 @@
 <link rel="stylesheet" href="css/design-v2.css"/>
 </head>
 <body>
-<div id="app" class="app-root" aria-live="polite">
+<a class="skip-link" id="skipLink" href="#mainContent" data-skip="1">تجاوز إلى المحتوى الرئيسي</a>
+<div id="app" class="app-root">
   <div class="boot-splash" role="status">
     <div class="boot-mark"><img src="icons/icon.svg" alt="" width="96" height="96"/></div>
     <div class="boot-name">أكاديمية إتقان الإنجليزية</div>
@@ -43,7 +44,8 @@
   <a href="#/settings" data-nav="settings" class="tab"><span class="tab-ic">⚙</span><span class="tab-tx">الإعدادات</span></a>
 </nav>
 
-<div class="toast-wrap" id="toastWrap" role="status" aria-live="assertive"></div>
+<div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
+<div class="sr-only" id="routeAnnounce" role="status" aria-live="polite"></div>
 
 <noscript>يتطلب هذا التطبيق تفعيل جافاسكربت في المتصفح.</noscript>
 <script src="js/data.js"></script>

@@ -217,7 +217,30 @@ function topbar() {
     '<a class="icon-btn" href="#/settings" aria-label="الإعدادات">' + ic('cog', 18) + '</a>' +
     '</header>';
 }
+function navGroup(view) {
+  if (view === 'level' || view === 'track' || view === 'lesson' || view === 'ex') return 'levels';
+  return view;
+}
+function activeLevelCode() {
+  const parts = (location.hash || '#/').replace(/^#\//, '').split('/').filter(Boolean);
+  const view = parts[0] || 'home';
+  if (view === 'level' && parts[1]) {
+    const code = decodeURIComponent(parts[1]).toUpperCase();
+    return LEVELS.some((x) => x.code === code) ? code : null;
+  }
+  if (view === 'track' && parts[1]) {
+    let code = null;
+    LEVELS.forEach((lv) => lv.tracks.forEach((t) => { if (t.id === parts[1]) code = lv.code; }));
+    return code;
+  }
+  if ((view === 'lesson' || view === 'ex') && parts[1]) {
+    const r = lessonById(parts[1]);
+    return r ? r.level.code : null;
+  }
+  return null;
+}
 function sidebar(view) {
+  const group = navGroup(view);
   const nav = [
     ['home', '#/', 'home', 'الرئيسية'],
     ['levels', '#/levels', 'layers', 'المستويات'],
@@ -225,11 +248,15 @@ function sidebar(view) {
     ['placement', '#/placement', 'target', 'تحديد مستواي'],
     ['settings', '#/settings', 'cog', 'الإعدادات']
   ];
-  const links = nav.map((n) => '<a class="sb-link' + (view === n[0] ? ' on' : '') + '" href="' + n[1] + '">' + ic(n[2], 17) + '<span>' + n[3] + '</span></a>').join('');
+  const links = nav.map((n) => {
+    const on = group === n[0];
+    return '<a class="sb-link' + (on ? ' on' : '') + '" href="' + n[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(n[2], 17) + '<span>' + n[3] + '</span></a>';
+  }).join('');
+  const curLv = activeLevelCode();
   const rows = LEVELS.map((lv) => {
     const pct = levelPct(lv);
-    const on = view === 'level' && location.hash.indexOf('#/level/' + lv.code) === 0;
-    return '<a class="sb-track' + (on ? ' on' : '') + '" href="#/level/' + lv.code + '">' +
+    const on = curLv === lv.code;
+    return '<a class="sb-track' + (on ? ' on' : '') + '" href="#/level/' + lv.code + '"' + (on ? ' aria-current="page"' : '') + '>' +
       '<span class="sbt-dot" style="background:' + lv.color + '"></span>' +
       '<span class="sbt-nm">' + lv.code + ' · ' + esc(lv.ar) + '</span><span class="sbt-pct">' + pct + '%</span></a>';
   }).join('');
@@ -252,8 +279,9 @@ function foot() {
     g.total + ' درسًا · ' + g.ex + ' تمرينًا · ' + g.vocab + ' مفردة · الفيديوهات التعليمية مدمجة من يوتيوب مع توثيق مصادرها · يعمل دون إنترنت<br/>' +
     '<a class="foot-link" href="presentation.html">' + ic('star', 12) + ' العرض الاحترافي للمشروع</a></footer>';
 }
-function bar(pct, green) {
-  return '<div class="bar' + (green ? ' bar-green' : '') + '"><i style="width:' + pct + '%"></i></div>';
+function bar(pct, green, label) {
+  const v = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+  return '<div class="bar' + (green ? ' bar-green' : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + v + '" aria-label="' + esc(label || 'نسبة التقدم') + '"><i style="width:' + v + '%"></i></div>';
 }
 function levelTag(code) {
   const lv = LEVELS.find((x) => x.code === code);
@@ -263,7 +291,7 @@ function firstGlyph(title) {
   const t = String(title || '').replace(/^[«(\s]+/, '');
   return t ? t[0] : 'F';
 }
-function enTxt(s) { return '<span class="en-txt" dir="ltr">' + esc(s) + '</span>'; }
+function enTxt(s) { return '<span class="en-txt" lang="en" dir="ltr">' + esc(s) + '</span>'; }
 function fmtTs(sec) {
   sec = parseInt(sec, 10) || 0;
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -279,6 +307,8 @@ function durLabel(mins) {
    ROUTER + VIEWS
    ============================================================ */
 let currentRoute = '';
+let lastHash = null;
+const PAGE_TITLES = { home: 'الرئيسية', levels: 'المستويات', review: 'المراجعة الذكية', placement: 'تحديد المستوى', settings: 'الإعدادات' };
 function navigate() {
   const hash = location.hash || '#/';
   const parts = hash.replace(/^#\//, '').split('/').filter(Boolean);
@@ -302,15 +332,29 @@ function navigate() {
   } catch (e) {
     html = '<div class="card soon-banner"><div class="orn">✻</div><h3>عذرًا، حدث خطأ</h3><p>' + esc(e.message) + '</p><p style="margin-top:12px"><a class="btn btn-primary" href="#/">العودة للرئيسية</a></p></div>';
   }
-  root.innerHTML = '<div class="shell">' + sidebar(view) + '<div class="main-col">' + topbar() + '<div class="view">' + html + foot() + '</div></div></div>';
+  root.innerHTML = '<div class="shell">' + sidebar(view) + '<main class="main-col" id="mainCol" tabindex="-1">' + topbar() + '<div class="view" id="mainContent" tabindex="-1">' + html + foot() + '</div></main></div>';
   const tb = $('#themeBtn');
   if (tb) tb.addEventListener('click', toggleTheme);
-  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  const h1 = $('.view h1');
+  const pageTitle = PAGE_TITLES[view] || (h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '') || 'الصفحة غير موجودة';
+  document.title = pageTitle + ' — أكاديمية إتقان الإنجليزية';
+  const announcer = $('#routeAnnounce');
+  if (announcer) announcer.textContent = pageTitle;
+  window.scrollTo(0, 0);
+  if (lastHash !== null && lastHash !== hash) {
+    const target = h1 || $('#mainContent');
+    if (target) {
+      if (h1) h1.setAttribute('tabindex', '-1');
+      try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); }
+    }
+  }
+  lastHash = hash;
   if (view === 'ex') bindEx();
   if (view === 'review') bindReview();
   if (view === 'placement') bindEx();
   if (view === 'settings') bindSettings();
   updateTabbar(view);
+  if (view === 'lesson') updateSpy();
 }
 let spyRaf = 0;
 function updateSpy() {
@@ -321,14 +365,23 @@ function updateSpy() {
     const t = document.getElementById(c.dataset.target);
     if (t && t.getBoundingClientRect().top <= 190) cur = c;
   }
-  chips.forEach((c) => c.classList.toggle('on', c === cur));
+  chips.forEach((c) => {
+    const on = c === cur;
+    c.classList.toggle('on', on);
+    if (on) c.setAttribute('aria-current', 'location'); else c.removeAttribute('aria-current');
+  });
 }
 window.addEventListener('scroll', () => {
   if (spyRaf) return;
   spyRaf = requestAnimationFrame(() => { spyRaf = 0; if (currentRoute === 'lesson') updateSpy(); });
 }, { passive: true });
 function updateTabbar(view) {
-  $$('#tabbar .tab').forEach((a) => a.classList.toggle('on', a.dataset.nav === view));
+  const group = navGroup(view);
+  $$('#tabbar .tab').forEach((a) => {
+    const on = a.dataset.nav === group;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
 }
 function goContinue() {
   if (S.last) {
@@ -364,7 +417,7 @@ function viewHome() {
     return '<a class="card track-card" href="#/level/' + lv.code + '">' +
       '<span class="tc-band" style="background:' + lv.color + '"></span>' +
       '<span class="tc-icon" style="background:' + grad(lv.color) + '">' + esc(lv.code) + '</span>' +
-      '<h3>' + esc(lv.ar) + ' <small style="font-weight:600;color:var(--muted)">· ' + esc(lv.en) + '</small></h3>' +
+      '<h3>' + esc(lv.ar) + ' <small lang="en" dir="ltr" style="font-weight:600;color:var(--muted)">· ' + esc(lv.en) + '</small></h3>' +
       '<p>' + esc(lv.desc) + '</p>' +
       '<span class="tc-meta">' +
       '<span class="chip">' + nTracks + ' مسارات</span>' +
@@ -372,7 +425,7 @@ function viewHome() {
       '<span class="chip ' + (pct === 100 ? 'chip-ok' : 'chip-gold') + '">' + (pct === 100 ? 'مكتمل' : pct + '%') + '</span>' +
       '</span>' +
       '<span class="cr-bar" style="display:flex;align-items:center;gap:8px;margin-top:10px">' +
-      bar(pct) + '<span class="pct" style="font-size:11px;font-weight:600;color:var(--gold-deep)">' + doneLessons + '/' + totalLessons + '</span></span>' +
+      bar(pct, false, 'تقدم مستوى ' + lv.code) + '<span class="pct" style="font-size:11px;font-weight:600;color:var(--gold-deep)">' + doneLessons + '/' + totalLessons + '</span></span>' +
       '</a>';
   }).join('');
 
@@ -430,13 +483,13 @@ function viewLevels() {
     const doneLessons = lv.tracks.reduce((a, t) => a + trackDone(t), 0);
     return '<a class="card course-row" href="#/level/' + lv.code + '">' +
       '<span class="cr-cover" style="background:' + grad(lv.color) + '">' + esc(lv.code) + '</span>' +
-      '<span class="cr-main"><b>' + esc(lv.ar) + ' <small dir="ltr" style="color:var(--muted)">' + esc(lv.en) + '</small></b>' +
+      '<span class="cr-main"><b>' + esc(lv.ar) + ' <small lang="en" dir="ltr" style="color:var(--muted)">' + esc(lv.en) + '</small></b>' +
       '<span class="by">' + esc(lv.desc) + '</span>' +
-      '<span class="cr-bar">' + bar(pct) + '<span class="pct">' + doneLessons + '/' + totalLessons + '</span></span></span>' +
+      '<span class="cr-bar">' + bar(pct, false, 'تقدم مستوى ' + lv.code) + '<span class="pct">' + doneLessons + '/' + totalLessons + '</span></span></span>' +
       '<span class="cr-side"><span class="go">' + ic('chevL', 18) + '</span></span></a>';
   }).join('');
   const ladder = LEVELS.map((lv, i) =>
-    '<div class="lv"><span class="lv-n" style="background:' + lv.color + '">' + (i + 1) + '</span><b>' + esc(lv.ar) + '</b><small dir="ltr">' + esc(lv.code) + ' · ' + esc(lv.en) + '</small></div>').join('');
+    '<div class="lv"><span class="lv-n" style="background:' + lv.color + '">' + (i + 1) + '</span><b>' + esc(lv.ar) + '</b><small lang="en" dir="ltr">' + esc(lv.code) + ' · ' + esc(lv.en) + '</small></div>').join('');
   return '<section class="lesson-header"><h1 style="margin:6px 0 2px">المستويات الستة</h1>' +
     '<p style="margin:0;color:var(--muted);font-size:13px">سلّم تعلّم متكامل: ابدأ من الصفر تماماً واصعد حتى الطلاقة المهنية والأكاديمية.</p></section>' +
     '<div class="sec"><div class="sec-head">' + ORN + '<h2>سلّم المستويات</h2></div><div class="ladder">' + ladder + '</div></div>' +
@@ -451,7 +504,7 @@ function viewLevel(code) {
   const rows = lv.tracks.map((t) => trackRow(t)).join('');
   return '<section class="lesson-header"><div class="crumb"><a href="#/levels">المستويات</a> ' + ic('chevL', 11) + ' <a href="#/level/' + lv.code + '">' + esc(lv.code) + '</a></div></section>' +
     '<section class="course-hero" style="background:' + grad(lv.color) + '">' +
-    '<span class="kicker on-glass" style="position:relative;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;background:rgba(240,253,250,.14);border:1px solid rgba(240,253,250,.28);padding:5px 12px;border-radius:999px;color:#ECFDF5">' + ic('grad', 12) + ' المستوى ' + esc(lv.code) + ' · ' + esc(lv.en) + '</span>' +
+    '<span class="kicker on-glass" style="position:relative;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;background:rgba(240,253,250,.14);border:1px solid rgba(240,253,250,.28);padding:5px 12px;border-radius:999px;color:#ECFDF5">' + ic('grad', 12) + ' المستوى ' + esc(lv.code) + ' · <span lang="en" dir="ltr">' + esc(lv.en) + '</span></span>' +
     '<h1>' + esc(lv.ar) + '</h1>' +
     '<div class="desc">' + esc(lv.desc) + '</div>' +
     '<div class="ch-meta"><span class="chip on-glass">' + lv.tracks.length + ' مسارات</span>' +
@@ -466,9 +519,9 @@ function trackRow(t) {
   const full = t.lessons.length && done === t.lessons.length;
   return '<a class="card course-row" href="#/track/' + t.id + '">' +
     '<span class="cr-cover" style="background:' + grad(t.color) + '">' + ic(t.icon, 22) + '</span>' +
-    '<span class="cr-main"><b>' + esc(t.ar) + ' <small dir="ltr" style="color:var(--muted)">' + esc(t.en) + '</small></b>' +
+    '<span class="cr-main"><b>' + esc(t.ar) + ' <small lang="en" dir="ltr" style="color:var(--muted)">' + esc(t.en) + '</small></b>' +
     '<span class="by">' + esc(t.desc) + '</span>' +
-    '<span class="cr-bar">' + bar(pct, full) + '<span class="pct">' + (full ? 'مكتمل' : pct + '%') + '</span></span></span>' +
+    '<span class="cr-bar">' + bar(pct, full, 'تقدم مسار ' + t.ar) + '<span class="pct">' + (full ? 'مكتمل' : pct + '%') + '</span></span></span>' +
     '<span class="cr-side"><span class="go">' + ic('chevL', 18) + '</span></span></a>';
 }
 
@@ -488,7 +541,7 @@ function viewTrack(tid) {
     const nv = l.sections.filter((s) => s.video).length;
     return '<a class="lesson-item' + (dn ? ' done' : '') + (active ? ' active' : '') + (lk ? ' locked' : '') + '" href="' + (lk ? 'javascript:void(0)' : '#/lesson/' + l.id) + '"' + (lk ? ' data-locked="1"' : '') + '>' +
       '<span class="li-num">' + (dn ? ic('check', 16) : (lk ? ic('lock', 14) : (i + 1))) + '</span>' +
-      '<span class="li-main"><b>' + esc(l.ar) + '</b><small dir="ltr">' + esc(l.en) + '</small><small>' + ic('video', 10) + ' ' + nv + ' فيديو · ' + l.vocab.length + ' مفردة · ' + l.exercises.length + ' تمرينًا</small></span>' +
+      '<span class="li-main"><b>' + esc(l.ar) + '</b><small lang="en" dir="ltr">' + esc(l.en) + '</small><small>' + ic('video', 10) + ' ' + nv + ' فيديو · ' + l.vocab.length + ' مفردة · ' + l.exercises.length + ' تمرينًا</small></span>' +
       '<span class="li-side">' + (sc != null ? '<span class="score">' + sc + '%</span>' : (lk ? '<span style="color:var(--faint)">' + ic('lock', 15) + '</span>' : ic('chevL', 16))) + '</span>' +
       '</a>';
   }).join('');
@@ -496,12 +549,12 @@ function viewTrack(tid) {
     '<section class="course-hero" style="background:' + grad(t.color) + '">' +
     '<span class="kicker on-glass" style="position:relative;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;background:rgba(240,253,250,.14);border:1px solid rgba(240,253,250,.28);padding:5px 12px;border-radius:999px;color:#ECFDF5">' + ic(t.icon, 12) + ' ' + esc(lv.code) + ' · مسار ' + esc(t.ar) + '</span>' +
     '<h1>' + esc(t.ar) + '</h1>' +
-    '<div class="by" dir="ltr">' + esc(t.en) + '</div>' +
+    '<div class="by" lang="en" dir="ltr">' + esc(t.en) + '</div>' +
     '<div class="desc">' + esc(t.desc) + '</div>' +
     '<div class="ch-meta"><span class="chip on-glass">' + t.lessons.length + ' درسًا</span>' +
     '<span class="chip on-glass">' + (pct === 100 ? 'مكتمل' : 'إنجاز ' + pct + '%') + '</span></div>' +
     '</section>' +
-    '<div class="sec"><div class="sec-head">' + ORN + '<h2>دروس المسار</h2><span class="more">' + pct + '%</span></div>' + bar(pct, pct === 100) + '<div style="height:14px"></div>' +
+    '<div class="sec"><div class="sec-head">' + ORN + '<h2>دروس المسار</h2><span class="more">' + pct + '%</span></div>' + bar(pct, pct === 100, 'إنجاز مسار ' + t.ar) + '<div style="height:14px"></div>' +
     lessons + '</div>';
 }
 
@@ -547,7 +600,7 @@ function vpInject(vp, autoplay) {
 /* ---------- view: lesson ---------- */
 function dialoguesSec(l) {
   return ['dialogues', 'حوارات', 'chat', l.dialogues.map((d) => '<div class="dlg-card"><h4>' + esc(d.title) + '</h4>' + (d.ctx ? '<p class="dlg-ctx">' + esc(d.ctx) + '</p>' : '') +
-    '<div class="dlg-lines">' + d.lines.map((ln) => '<div class="dlg-line"><b class="dlg-who">' + esc(ln.who) + '</b><div class="dlg-body">' + enTxt(ln.en) + '<button class="speak-btn" data-speak="' + esc(ln.en) + '">' + ic('volume', 12) + '</button><small>' + esc(ln.ar) + '</small></div></div>').join('') + '</div></div>').join('')];
+    '<div class="dlg-lines">' + d.lines.map((ln) => '<div class="dlg-line"><b class="dlg-who">' + esc(ln.who) + '</b><div class="dlg-body">' + enTxt(ln.en) + '<button class="speak-btn" data-speak="' + esc(ln.en) + '" aria-label="نطق الحوار">' + ic('volume', 12) + '</button><small>' + esc(ln.ar) + '</small></div></div>').join('') + '</div></div>').join('')];
 }
 function lessonSections(l) {
   const secs = [];
@@ -595,11 +648,11 @@ function lessonSections(l) {
       '<button class="speak-btn" data-speak="' + esc(v.en) + '" aria-label="نطق">' + ic('volume', 13) + '</button></b>' +
       (v.ipa ? '<span class="v-ipa" dir="ltr">' + esc(v.ipa) + '</span>' : '') + '</div>' +
       '<div class="v-ar">' + esc(v.ar) + '</div>' +
-      '<div class="v-tags">' + (v.pos ? '<span class="chip chip-mini">' + esc(v.pos) + '</span>' : '') + (v.g ? '<span class="chip chip-mini">' + (v.g === 'm' ? 'مذكر' : v.g === 'f' ? 'مؤنث' : 'مذكّر ومؤنث') + '</span>' : '') + (v.pl ? '<span class="chip chip-mini" dir="ltr">' + esc(v.pl) + '</span>' : '') + '</div>' +
-      (v.exEn ? '<div class="v-ex"><span dir="ltr">' + esc(v.exEn) + '</span><small>' + esc(v.exAr || '') + '</small></div>' : '') +
+      '<div class="v-tags">' + (v.pos ? '<span class="chip chip-mini">' + esc(v.pos) + '</span>' : '') + (v.g ? '<span class="chip chip-mini">' + (v.g === 'm' ? 'مذكر' : v.g === 'f' ? 'مؤنث' : 'مذكّر ومؤنث') + '</span>' : '') + (v.pl ? '<span class="chip chip-mini" lang="en" dir="ltr">' + esc(v.pl) + '</span>' : '') + '</div>' +
+      (v.exEn ? '<div class="v-ex"><span lang="en" dir="ltr">' + esc(v.exEn) + '</span><small>' + esc(v.exAr || '') + '</small></div>' : '') +
       '</div>').join('') + '</div>']);
   if (l.grammar && l.grammar.length)
-    secs.push(['grammar', 'القواعد', 'edit', l.grammar.map((g) => '<div class="gr-card"><h4>' + esc(g.tAr) + ' <small dir="ltr">' + esc(g.tEn) + '</small></h4>' +
+    secs.push(['grammar', 'القواعد', 'edit', l.grammar.map((g) => '<div class="gr-card"><h4>' + esc(g.tAr) + ' <small lang="en" dir="ltr">' + esc(g.tEn) + '</small></h4>' +
       '<div class="prose">' + g.body.map((b) => '<p>' + esc(b) + '</p>').join('') + '</div>' +
       (g.ex && g.ex.length ? '<div class="ex-grid">' + g.ex.map((e) => '<div class="ex-item"><div class="ex-en">' + enTxt(e.en) + '</div><div class="ex-ar">' + esc(e.ar) + '</div></div>').join('') + '</div>' : '') + '</div>').join('')]);
   if (l.mistakes && l.mistakes.length)
@@ -612,10 +665,10 @@ function lessonSections(l) {
     if (l.homework) h += '<div class="hw-card"><h4>' + ic('edit', 14) + ' واجب الدرس</h4><p>' + esc(l.homework) + '</p></div>';
     if (l.sources && l.sources.length) {
       h += '<h4 class="sub-h">' + ic('info', 14) + ' مصادر الفيديو (توثيق)</h4><div class="src-list">' + l.sources.map((sr) =>
-        '<div class="src-item"><b dir="ltr">' + esc(sr.title) + '</b>' +
+        '<div class="src-item"><b lang="en" dir="ltr">' + esc(sr.title) + '</b>' +
         (sr.main === true ? ' <span class="src-role src-role-main">★ أساسي</span>' : (sr.extra === true ? ' <span class="src-role src-role-extra">مكمّل</span>' : '')) +
         (sr.channel ? '<span>' + esc(sr.channel) + '</span>' : '') +
-        (sr.videoId ? '<a href="https://www.youtube.com/watch?v=' + sr.videoId + '" target="_blank" rel="noopener" dir="ltr">youtube.com/watch?v=' + sr.videoId + '</a>' : '') +
+        (sr.videoId ? '<a lang="en" href="https://www.youtube.com/watch?v=' + sr.videoId + '" target="_blank" rel="noopener" dir="ltr">youtube.com/watch?v=' + sr.videoId + '</a>' : '') +
         (sr.why ? '<small>' + esc(sr.why) + '</small>' : '') + '</div>').join('') + '</div>';
     }
     secs.push(['hw', 'الواجب والمصادر', 'file', h]);
@@ -636,13 +689,13 @@ function viewLesson(id) {
   const sc = scoreOf(l.id);
   const nextUnlocked = !next || !lessonLocked({ track: t, li: idx + 1 });
   const secs = lessonSections(l);
-  const chips = secs.map((s, i) => '<button class="tab-chip' + (i === 0 ? ' on' : '') + '" data-target="sec-' + s[0] + '">' + esc(s[1]) + '</button>').join('');
+  const chips = secs.map((s, i) => '<button class="tab-chip' + (i === 0 ? ' on' : '') + '" data-target="sec-' + s[0] + '" aria-controls="sec-' + s[0] + '"' + (i === 0 ? ' aria-current="location"' : '') + '>' + esc(s[1]) + '</button>').join('');
   const sections = secs.map((s, i) => '<section class="lsec" id="sec-' + s[0] + '" style="' + (i === 0 ? '' : 'margin-top:18px') + '"><div class="card lsec-card"><h3>' + ORN + ' ' + s[1] + '</h3>' + s[3] + '</div></section>').join('');
   const quizBtnLabel = done ? ('أعد التمارين' + (sc != null ? ' (' + sc + '%)' : '')) : 'ابدأ التمارين (' + l.exercises.length + ')';
   return '<section class="lesson-header">' +
     '<div class="crumb"><a href="#/levels">المستويات</a> ' + ic('chevL', 11) + ' <a href="#/level/' + lv.code + '">' + esc(lv.ar) + '</a> ' + ic('chevL', 11) + ' <a href="#/track/' + t.id + '">' + esc(t.ar) + '</a></div>' +
     '<h1>' + esc(l.ar) + '</h1>' +
-    '<div class="lmeta"><span class="chip chip-gold" dir="ltr">' + esc(l.en) + '</span>' +
+    '<div class="lmeta"><span class="chip chip-gold" lang="en" dir="ltr">' + esc(l.en) + '</span>' +
     '<span class="chip">الدرس ' + (idx + 1) + ' من ' + t.lessons.length + '</span>' +
     '<span class="chip">' + levelTag(lv.code) + '</span>' +
     (done && sc != null ? '<span class="chip chip-ok">' + ic('check', 11) + ' اجتزته بدرجة ' + sc + '%</span>' : '') + '</div>' +
@@ -697,11 +750,13 @@ function plQuestion() {
   const pct = Math.round(PL.i / total * 100);
   const opts = q.ex.opts.map((o, j) => {
     let cls = 'opt';
+    let state = '';
     if (PL.confirmed) {
-      if (j === q.ex.a) cls += ' right';
-      else if (j === PL.sel) cls += ' wrong';
+      if (j === q.ex.a) { cls += ' right'; state = '<span class="sr-only"> — الإجابة الصحيحة</span>'; }
+      else if (j === PL.sel) { cls += ' wrong'; state = '<span class="sr-only"> — إجابتك (خاطئة)</span>'; }
     } else if (j === PL.sel) cls += ' sel';
-    return '<button class="' + cls + '" data-opt="' + j + '" ' + (PL.confirmed ? 'disabled' : '') + '><span class="ol">' + ['أ', 'ب', 'ج', 'د'][j] + '</span><span>' + esc(o) + '</span></button>';
+    const pressed = PL.confirmed ? '' : ' aria-pressed="' + (j === PL.sel) + '"';
+    return '<button class="' + cls + '" data-opt="' + j + '"' + pressed + ' ' + (PL.confirmed ? 'disabled' : '') + '><span class="ol">' + ['أ', 'ب', 'ج', 'د'][j] + '</span><span>' + esc(o) + '</span>' + state + '</button>';
   }).join('');
   const spoken = q.spoken
     ? '<button class="speak-btn speak-big" id="exSpeak" data-pl-speak="' + esc(q.spoken) + '">' + ic('volume', 18) + ' استمع</button>'
@@ -710,8 +765,8 @@ function plQuestion() {
   const action = !PL.confirmed
     ? '<div class="quiz-act"><button class="btn btn-primary btn-block" id="qConfirm" ' + (PL.sel == null ? 'disabled' : '') + '>تأكيد الإجابة</button></div>'
     : '<div class="quiz-act"><button class="btn btn-gold btn-block" id="qNext">' + (PL.i + 1 < total ? 'السؤال التالي ' : 'عرض النتيجة ') + ic('chevL', 15) + '</button></div>';
-  return '<div class="quiz-top"><span class="qnum" dir="ltr">' + (PL.i + 1) + ' / ' + total + '</span><span class="qbar">' + bar(pct) + '</span></div>' +
-    '<div class="card quiz-card">' + lvTag + '<p class="quiz-q">' + esc(q.ex.q || 'اختر الإجابة الصحيحة') + '</p>' + spoken + opts + action + '</div>';
+  return '<div class="quiz-top"><span class="qnum" dir="ltr">' + (PL.i + 1) + ' / ' + total + '</span><span class="qbar">' + bar(pct, false, 'تقدم اختبار تحديد المستوى') + '</span></div>' +
+    '<div class="card quiz-card" tabindex="-1">' + lvTag + '<p class="quiz-q">' + esc(q.ex.q || 'اختر الإجابة الصحيحة') + '</p>' + spoken + opts + action + '</div>';
 }
 function plResult() {
   const total = PL.bank.length;
@@ -779,36 +834,38 @@ function exHead(q) {
   return '<div class="quiz-top"><span class="qnum" dir="ltr">' + (EXQ.i + 1) + ' / ' + total + '</span>' +
     '<span class="chip chip-mini">' + EX_TYPE_AR[q.t] + '</span>' +
     (q.skill ? '<span class="chip chip-mini chip-skill">' + esc(SKILL_AR[q.skill] || q.skill) + '</span>' : '') +
-    '<span class="qbar">' + bar(pct) + '</span></div>';
+    '<span class="qbar">' + bar(pct, false, 'تقدم التمارين') + '</span></div>';
 }
 function enStemHTML(q) {
   if (!q.en) return '';
   const withBlank = String(q.en).replace(/_{2,}/g, '<span class="blank">______</span>');
-  return '<p class="en-stem" dir="ltr">' + withBlank + '</p>';
+  return '<p class="en-stem" lang="en" dir="ltr">' + withBlank + '</p>';
 }
 function optsHTML(q) {
   return q.opts.map((o, j) => {
     let cls = 'opt';
+    let state = '';
     if (EXQ.confirmed) {
-      if (j === q.a) cls += ' right';
-      else if (j === EXQ.sel) cls += ' wrong';
+      if (j === q.a) { cls += ' right'; state = '<span class="sr-only"> — الإجابة الصحيحة</span>'; }
+      else if (j === EXQ.sel) { cls += ' wrong'; state = '<span class="sr-only"> — إجابتك (خاطئة)</span>'; }
     } else if (j === EXQ.sel) cls += ' sel';
-    return '<button class="' + cls + '" data-opt="' + j + '" ' + (EXQ.confirmed ? 'disabled' : '') + '><span class="ol">' + ['أ', 'ب', 'ج', 'د'][j] + '</span><span>' + esc(o) + '</span></button>';
+    const pressed = EXQ.confirmed ? '' : ' aria-pressed="' + (j === EXQ.sel) + '"';
+    return '<button class="' + cls + '" data-opt="' + j + '"' + pressed + ' ' + (EXQ.confirmed ? 'disabled' : '') + '><span class="ol">' + ['أ', 'ب', 'ج', 'د'][j] + '</span><span>' + esc(o) + '</span>' + state + '</button>';
   }).join('');
 }
 function inputHTML() {
-  return '<div class="ex-input-row"><input class="ex-input" id="exInput" dir="ltr" autocomplete="off" spellcheck="false" placeholder="اكتب إجابتك بالإنجليزية…" value="' + esc(EXQ.inputVal || '') + '" ' + (EXQ.confirmed ? 'disabled' : '') + '/></div>';
+  return '<div class="ex-input-row"><input class="ex-input" id="exInput" lang="en" dir="ltr" autocomplete="off" spellcheck="false" placeholder="اكتب إجابتك بالإنجليزية…" value="' + esc(EXQ.inputVal || '') + '" ' + (EXQ.confirmed ? 'disabled' : '') + '/></div>';
 }
 function orderHTML(q) {
   if (!EXQ.shuffled) EXQ.shuffled = shuffleArr(q.words.map((w, wi) => ({ w: w, wi: wi })));
   const selSet = new Set(EXQ.orderSel);
   const bank = EXQ.shuffled.map((o, bi) => {
     if (selSet.has(bi)) return '';
-    return '<button class="word-chip" data-bank="' + bi + '" ' + (EXQ.confirmed ? 'disabled' : '') + '>' + esc(o.w) + '</button>';
+    return '<button class="word-chip" lang="en" data-bank="' + bi + '" ' + (EXQ.confirmed ? 'disabled' : '') + '>' + esc(o.w) + '</button>';
   }).join('');
-  const line = EXQ.orderSel.map((bi) => '<button class="word-chip picked" data-unpick="' + bi + '" ' + (EXQ.confirmed ? 'disabled' : '') + '>' + esc(EXQ.shuffled[bi].w) + '</button>').join('');
+  const line = EXQ.orderSel.map((bi) => '<button class="word-chip picked" lang="en" data-unpick="' + bi + '" ' + (EXQ.confirmed ? 'disabled' : '') + '>' + esc(EXQ.shuffled[bi].w) + '</button>').join('');
   const lineCls = 'order-line' + (EXQ.confirmed ? (EXQ.orderSel.map((bi) => EXQ.shuffled[bi].w).join(' ') === q.words.join(' ') ? ' good' : ' bad') : '');
-  return '<div class="' + lineCls + '" id="orderLine">' + (line || '<span class="order-hint">اضغط الكلمات بالترتيب…</span>') + '</div>' +
+  return '<div class="' + lineCls + '" id="orderLine" tabindex="-1">' + (line || '<span class="order-hint">اضغط الكلمات بالترتيب…</span>') + '</div>' +
     '<div class="word-bank" id="wordBank">' + bank + '</div>';
 }
 function feedbackHTML(q) {
@@ -818,7 +875,7 @@ function feedbackHTML(q) {
   else if (q.t === 'order') { good = EXQ.orderSel.map((bi) => EXQ.shuffled[bi].w).join(' ') === q.words.join(' '); rightText = q.words.join(' '); }
   else { good = norm(EXQ.inputVal) && q.ans && (norm(EXQ.inputVal) === norm(q.ans) || (q.alts || []).some((x) => norm(x) === norm(EXQ.inputVal))); rightText = q.ans; }
   let h = '<div class="quiz-feedback ' + (good ? 'good' : 'bad') + '">' +
-    (good ? ic('check', 13) + ' إجابة صحيحة — Excellent!' : ic('x', 13) + ' الإجابة الصحيحة: <b dir="ltr">' + esc(rightText) + '</b>') + '</div>';
+    (good ? ic('check', 13) + ' إجابة صحيحة — Excellent!' : ic('x', 13) + ' الإجابة الصحيحة: <b lang="en" dir="ltr">' + esc(rightText) + '</b>') + '</div>';
   if (q.why) h += '<div class="why-note">' + ic('info', 11) + ' ' + esc(q.why) + '</div>';
   return h;
 }
@@ -836,28 +893,28 @@ function exQuestion() {
   else if (q.t === 'order') body = (q.q ? '<p class="quiz-q">' + esc(q.q) + '</p>' : '') + enStemHTML(q) + orderHTML(q);
   else if (q.t === 'writing') {
     body = (q.q ? '<p class="quiz-q">' + esc(q.q) + '</p>' : '') +
-      '<div class="ex-input-row"><textarea class="ex-input ex-textarea" id="exInput" rows="3" placeholder="اكتب إجابتك بالإنجليزية…" ' + (EXQ.confirmed ? 'disabled' : '') + '>' + esc(EXQ.inputVal || '') + '</textarea></div>' +
+      '<div class="ex-input-row"><textarea class="ex-input ex-textarea" id="exInput" lang="en" rows="3" placeholder="اكتب إجابتك بالإنجليزية…" ' + (EXQ.confirmed ? 'disabled' : '') + '>' + esc(EXQ.inputVal || '') + '</textarea></div>' +
       (q.min ? '<small class="ex-hint">الحد الأدنى: ' + q.min + ' كلمات</small>' : '');
     if (EXQ.confirmed) {
       const words = String(EXQ.inputVal || '').trim().split(/\s+/).filter(Boolean);
       const kws = (q.kw || []).map((k) => k.toLowerCase());
       const hits = kws.filter((k) => words.some((w) => norm(w).indexOf(norm(k)) === 0));
       body += '<div class="quiz-feedback ' + (hits.length ? 'good' : 'bad') + '">' + ic('info', 13) + ' كلمات مفتاحية وجدناها: ' + (hits.length ? hits.join(' · ') : 'لا شيء بعد') + '</div>' +
-        '<div class="sample-box"><b>إجابة نموذجية:</b><div dir="ltr">' + esc(q.sample || '') + '</div></div>' +
+        '<div class="sample-box"><b>إجابة نموذجية:</b><div lang="en" dir="ltr">' + esc(q.sample || '') + '</div></div>' +
         '<div class="quiz-act"><button class="btn btn-primary btn-block" id="exSelfGood">' + ic('check', 15) + ' إجابتي قريبة من النموذج</button>' +
         '<button class="btn btn-ghost btn-block" id="exSelfBad" style="margin-top:8px">سأراجع هذا الجزء لاحقاً</button></div>';
-      return exHead(q) + '<div class="card quiz-card">' + body + '</div>';
+      return exHead(q) + '<div class="card quiz-card" tabindex="-1">' + body + '</div>';
     }
   } else if (q.t === 'speaking') {
     body = (q.q ? '<p class="quiz-q">' + esc(q.q) + '</p>' : '') +
-      '<div class="sample-box speak-box"><b>الجملة المستهدفة:</b><div dir="ltr" class="big-en">' + esc(q.target || '') + '</div>' +
+      '<div class="sample-box speak-box"><b>الجملة المستهدفة:</b><div lang="en" dir="ltr" class="big-en">' + esc(q.target || '') + '</div>' +
       '<button class="speak-btn" id="exSpeak">' + ic('volume', 15) + ' استمع إلى النموذج</button></div>' +
       '<p class="ex-hint">' + ic('mic', 12) + ' كرّر الجملة بصوت عالٍ ثم قيّم نفسك بصدق.</p>' +
       (EXQ.confirmed
         ? '<div class="quiz-act"><button class="btn btn-primary btn-block" id="exSelfGood">' + ic('check', 15) + ' نطقتها بنجاح</button>' +
           '<button class="btn btn-ghost btn-block" id="exSelfBad" style="margin-top:8px">لم تنجح بعد</button></div>'
         : '<div class="quiz-act"><button class="btn btn-primary btn-block" id="qConfirm">أنا جاهز للتقييم</button></div>');
-    return exHead(q) + '<div class="card quiz-card">' + body + '</div>';
+    return exHead(q) + '<div class="card quiz-card" tabindex="-1">' + body + '</div>';
   }
   const fb = feedbackHTML(q);
   const isSelfPending = (q.t === 'writing' || q.t === 'speaking') && EXQ.confirmed;
@@ -865,7 +922,7 @@ function exQuestion() {
     ? '<div class="quiz-act"><button class="btn btn-primary btn-block" id="qConfirm" ' + ((q.t === 'mcq' || q.t === 'listen' || q.t === 'order') ? (canConfirm(q) ? '' : 'disabled') : '') + '>تأكيد الإجابة</button></div>'
     : isSelfPending ? '' :
     '<div class="quiz-act"><button class="btn btn-gold btn-block" id="qNext">' + (EXQ.i + 1 < EXQ.qs.length ? 'التمرين التالي ' : 'عرض النتيجة ') + ic('chevL', 15) + '</button></div>';
-  return exHead(q) + '<div class="card quiz-card">' + body + fb + action + '</div>';
+  return exHead(q) + '<div class="card quiz-card" tabindex="-1">' + body + fb + action + '</div>';
 }
 function canConfirm(q) {
   if (q.t === 'mcq' || q.t === 'listen') return EXQ.sel != null;
@@ -875,7 +932,7 @@ function canConfirm(q) {
 function exAdvance() {
   if (EXQ.i + 1 < EXQ.qs.length) {
     EXQ.i++; EXQ.sel = null; EXQ.confirmed = false; EXQ.inputVal = ''; EXQ.orderSel = []; EXQ.shuffled = null;
-    $('#quizWrap').innerHTML = exQuestion(); bindEx();
+    $('#quizWrap').innerHTML = exQuestion(); bindEx(); quizFocus('.quiz-card');
   } else { EXQ.finished = true; finishEx(); }
 }
 function finishEx() {
@@ -911,14 +968,21 @@ function finishEx() {
   bindEx();
   if (passed) setTimeout(() => toast(first ? 'تم تسجيل الدرس كمكتمل' : 'تم تحديث درجتك'), 250);
 }
+function quizFocus(sel) {
+  const w = $('#quizWrap');
+  const el = sel ? $(sel, w) : null;
+  if (!el) return false;
+  try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
+  return true;
+}
 function bindEx() {
   const wrap = $('#quizWrap');
   if (!wrap) return;
   const isPlacement = PL && !PL.finished && !EXQ;
   const isExSelf = EXQ && EXQ.confirmed && (EXQ.qs[EXQ.i].t === 'writing' || EXQ.qs[EXQ.i].t === 'speaking');
   $$('.opt', wrap).forEach((b) => b.addEventListener('click', () => {
-    if (isPlacement) { PL.sel = parseInt(b.dataset.opt, 10); wrap.innerHTML = plQuestion(); bindEx(); }
-    else { EXQ.sel = parseInt(b.dataset.opt, 10); wrap.innerHTML = exQuestion(); bindEx(); }
+    if (isPlacement) { PL.sel = parseInt(b.dataset.opt, 10); wrap.innerHTML = plQuestion(); bindEx(); quizFocus('.opt.sel'); }
+    else { EXQ.sel = parseInt(b.dataset.opt, 10); wrap.innerHTML = exQuestion(); bindEx(); quizFocus('.opt.sel'); }
   }));
   const speakBtn = $('#exSpeak');
   if (speakBtn) speakBtn.addEventListener('click', () => {
@@ -933,12 +997,12 @@ function bindEx() {
   });
   $$('[data-bank]', wrap).forEach((b) => b.addEventListener('click', () => {
     EXQ.orderSel.push(parseInt(b.dataset.bank, 10));
-    wrap.innerHTML = exQuestion(); bindEx();
+    wrap.innerHTML = exQuestion(); bindEx(); quizFocus('#orderLine');
   }));
   $$('[data-unpick]', wrap).forEach((b) => b.addEventListener('click', () => {
     const bi = parseInt(b.dataset.unpick, 10);
     EXQ.orderSel = EXQ.orderSel.filter((x) => x !== bi);
-    wrap.innerHTML = exQuestion(); bindEx();
+    wrap.innerHTML = exQuestion(); bindEx(); quizFocus('#orderLine');
   }));
   const confirmBtn = $('#qConfirm');
   if (confirmBtn) confirmBtn.addEventListener('click', () => {
@@ -947,9 +1011,10 @@ function bindEx() {
       PL.confirmed = true;
       if (PL.sel === q.ex.a) PL.correct++;
       wrap.innerHTML = plQuestion(); bindEx();
+      if (!quizFocus('#qNext')) quizFocus('.quiz-feedback');
     } else {
       const q = EXQ.qs[EXQ.i];
-      if (q.t === 'speaking') { EXQ.confirmed = true; wrap.innerHTML = exQuestion(); bindEx(); return; }
+      if (q.t === 'speaking') { EXQ.confirmed = true; wrap.innerHTML = exQuestion(); bindEx(); quizFocus('#exSelfGood'); return; }
       if (!canConfirm(q)) { toast('أكمل إجابتك أولاً'); return; }
       EXQ.confirmed = true;
       let good = false;
@@ -958,6 +1023,7 @@ function bindEx() {
       else good = norm(EXQ.inputVal) && q.ans && (norm(EXQ.inputVal) === norm(q.ans) || (q.alts || []).some((x) => norm(x) === norm(EXQ.inputVal)));
       if (good) EXQ.correct++;
       wrap.innerHTML = exQuestion(); bindEx();
+      if (!quizFocus('#qNext')) { if (!quizFocus('#exSelfGood')) quizFocus('.quiz-feedback'); }
     }
   });
   const selfGood = $('#exSelfGood');
@@ -968,7 +1034,7 @@ function bindEx() {
   if (nextBtn) nextBtn.addEventListener('click', () => {
     if (isPlacement) {
       const total = PL.bank.length;
-      if (PL.i + 1 < total) { PL.i++; PL.sel = null; PL.confirmed = false; wrap.innerHTML = plQuestion(); bindEx(); }
+      if (PL.i + 1 < total) { PL.i++; PL.sel = null; PL.confirmed = false; wrap.innerHTML = plQuestion(); bindEx(); quizFocus('.quiz-card'); }
       else { wrap.innerHTML = plResult(); }
     } else exAdvance();
   });
@@ -976,7 +1042,7 @@ function bindEx() {
   if (retryBtn) retryBtn.addEventListener('click', () => {
     if (isPlacement) { location.reload(); return; }
     EXQ.i = 0; EXQ.sel = null; EXQ.confirmed = false; EXQ.correct = 0; EXQ.inputVal = ''; EXQ.orderSel = []; EXQ.shuffled = null; EXQ.finished = false;
-    wrap.innerHTML = exQuestion(); bindEx();
+    wrap.innerHTML = exQuestion(); bindEx(); quizFocus('.quiz-card');
   });
 }
 
@@ -1024,14 +1090,14 @@ function reviewCard() {
   const c = RV.queue[RV.i];
   const e = c.entry;
   const boxLabel = e ? ('الصندوق ' + e.b) : 'بطاقة جديدة';
-  let h = '<div class="quiz-top"><span class="qnum">' + (RV.i + 1) + ' / ' + RV.queue.length + '</span><span class="chip chip-mini">' + boxLabel + '</span><span class="chip chip-mini">' + c.lvCode + '</span><span class="qbar">' + bar(Math.round(RV.i / RV.queue.length * 100)) + '</span></div>';
+  let h = '<div class="quiz-top"><span class="qnum">' + (RV.i + 1) + ' / ' + RV.queue.length + '</span><span class="chip chip-mini">' + boxLabel + '</span><span class="chip chip-mini">' + c.lvCode + '</span><span class="qbar">' + bar(Math.round(RV.i / RV.queue.length * 100), false, 'تقدم جلسة المراجعة') + '</span></div>';
   h += '<div class="card review-card"><div class="rv-enont">' +
-    '<div class="rv-en" dir="ltr">' + esc(c.en) + '<button class="speak-btn" data-rv-speak="' + esc(c.en) + '">' + ic('volume', 15) + '</button></div>' +
+    '<div class="rv-en" lang="en" dir="ltr">' + esc(c.en) + '<button class="speak-btn" data-rv-speak="' + esc(c.en) + '" aria-label="نطق">' + ic('volume', 15) + '</button></div>' +
     (c.ipa ? '<div class="v-ipa" dir="ltr">' + esc(c.ipa) + '</div>' : '') +
     (!RV.revealed
       ? '<button class="btn btn-primary btn-block" id="rvReveal" style="margin-top:16px">' + ic('eye', 15) + ' اكشف المعنى</button>'
       : '<div class="rv-back"><div class="v-ar">' + esc(c.ar) + '</div>' +
-        (c.exEn ? '<div class="v-ex"><span dir="ltr">' + esc(c.exEn) + '</span><small>' + esc(c.exAr || '') + '</small></div>' : '') +
+        (c.exEn ? '<div class="v-ex"><span lang="en" dir="ltr">' + esc(c.exEn) + '</span><small>' + esc(c.exAr || '') + '</small></div>' : '') +
         '<small class="rv-enom">من درس: ' + esc(c.lessonAr) + '</small></div>') +
     '</div>';
   if (RV.revealed) {
@@ -1162,6 +1228,13 @@ function bindSettings() {
    BOOT & GLOBAL EVENTS
    ============================================================ */
 document.addEventListener('click', (e) => {
+  const skip = e.target.closest('.skip-link');
+  if (skip) {
+    e.preventDefault();
+    const mc = $('#mainContent');
+    if (mc) { try { mc.focus({ preventScroll: false }); } catch (_) { mc.focus(); } }
+    return;
+  }
   const vpPlay = e.target.closest('.vp-play');
   if (vpPlay) {
     const wrap2 = vpPlay.closest('.video-player');
@@ -1175,8 +1248,11 @@ document.addEventListener('click', (e) => {
   if (spk) { speak(spk.dataset.speak); return; }
   const chip = e.target.closest('.tab-chip');
   if (chip) {
-    $$('.tab-chip').forEach((c) => c.classList.remove('on'));
-    chip.classList.add('on');
+    $$('.tab-chip').forEach((c) => {
+      const on = c === chip;
+      c.classList.toggle('on', on);
+      if (on) c.setAttribute('aria-current', 'location'); else c.removeAttribute('aria-current');
+    });
     const sec = document.getElementById(chip.dataset.target);
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
