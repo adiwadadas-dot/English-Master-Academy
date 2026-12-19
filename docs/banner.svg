@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="أكاديمية إتقان الإنجليزية — English Master Academy">
+  <defs>
+    <style>
+      @font-face { font-family: 'Amiri'; font-weight: 700; src: url('../fonts/amiri-700-arabic.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }
+      @font-face { font-family: 'Amiri'; font-weight: 700; src: url('../fonts/amiri-700-latin.woff2') format('woff2'); unicode-range: U+0000-00FF; }
+      @font-face { font-family: 'Noto Kufi Arabic'; font-weight: 500; src: url('../fonts/notokufiarabic-500-arabic.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }
+      @font-face { font-family: 'Noto Kufi Arabic'; font-weight: 500; src: url('../fonts/notokufiarabic-500-latin.woff2') format('woff2'); unicode-range: U+0000-00FF; }
+      @font-face { font-family: 'Noto Kufi Arabic'; font-weight: 600; src: url('../fonts/notokufiarabic-600-arabic.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }
+      @font-face { font-family: 'Noto Kufi Arabic'; font-weight: 600; src: url('../fonts/notokufiarabic-600-latin.woff2') format('woff2'); unicode-range: U+0000-00FF; }
+      .bn-title { font-family: 'Amiri', 'Noto Kufi Arabic', Georgia, serif; font-weight: 700; font-size: 76px; fill: #F7EBD0; }
+      .bn-gold { font-family: 'Amiri', 'Noto Kufi Arabic', Georgia, serif; font-weight: 700; fill: #F2D27C; }
+      .bn-ui { font-family: 'Noto Kufi Arabic', 'Segoe UI', Tahoma, sans-serif; font-weight: 500; }
+      .bn-ui6 { font-family: 'Noto Kufi Arabic', 'Segoe UI', Tahoma, sans-serif; font-weight: 600; }
+    </style>
+
+    <linearGradient id="bn-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C5B53"/>
+      <stop offset="0.45" stop-color="#083B36"/>
+      <stop offset="1" stop-color="#041C1A"/>
+    </linearGradient>
+    <radialGradient id="bn-glow-gold" cx="0.14" cy="0.1" r="0.62">
+      <stop offset="0" stop-color="#F4D682" stop-opacity="0.26"/>
+      <stop offset="0.6" stop-color="#E9C46A" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#E9C46A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bn-glow-teal" cx="0.92" cy="1.05" r="0.6">
+      <stop offset="0" stop-color="#2DD4BF" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bn-icon-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F4D682" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#2DD4BF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bn-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F4D682" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#F4D682" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#F4D682" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="bn-stars" width="96" height="96" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#F4D682" stroke-opacity="0.075" stroke-width="1.2">
+        <path d="M48 8l10 30 30 10-30 10-10 30-10-30-30-10 30-10z"/>
+        <circle cx="48" cy="48" r="8"/>
+      </g>
+    </pattern>
+    <filter id="bn-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#02110F" flood-opacity="0.6"/>
+    </filter>
+
+    <clipPath id="bn-clip"><rect x="0" y="0" width="1200" height="420" rx="0"/></clipPath>
+    <clipPath id="bn-card-clip"><rect x="14" y="14" width="1172" height="392" rx="30"/></clipPath>
+
+    <!-- أيقونة التطبيق (مضمّنة من icons/icon.svg) -->
+    <linearGradient id="ema-bg" x1="0" y1="0" x2="0.62" y2="1">
+      <stop offset="0" stop-color="#12A594"/>
+      <stop offset="0.42" stop-color="#0B7A70"/>
+      <stop offset="0.78" stop-color="#07534D"/>
+      <stop offset="1" stop-color="#052E2B"/>
+    </linearGradient>
+    <radialGradient id="ema-glow" cx="0.82" cy="0.04" r="0.86">
+      <stop offset="0" stop-color="#F4D682" stop-opacity="0.40"/>
+      <stop offset="0.55" stop-color="#E9C46A" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#E9C46A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ema-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF7D6"/>
+      <stop offset="0.40" stop-color="#F2D27C"/>
+      <stop offset="0.72" stop-color="#D9AE43"/>
+      <stop offset="1" stop-color="#B0811F"/>
+    </linearGradient>
+    <linearGradient id="ema-arc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF0C8" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#F4D682" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#B98A26" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="ema-page" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF9EA"/>
+      <stop offset="1" stop-color="#EAD9AE"/>
+    </linearGradient>
+    <pattern id="ema-dots" width="37" height="37" patternUnits="userSpaceOnUse">
+      <circle cx="18" cy="18" r="1.4" fill="#FFF8EB" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="ema-clip"><rect width="512" height="512" rx="115"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#bn-clip)">
+    <!-- الخلفية -->
+    <rect width="1200" height="420" fill="url(#bn-bg)"/>
+    <rect width="1200" height="420" fill="url(#bn-glow-gold)"/>
+    <rect width="1200" height="420" fill="url(#bn-glow-teal)"/>
+    <rect width="1200" height="420" fill="url(#bn-stars)"/>
+
+    <!-- أقواس زخرفية خلف الأيقونة -->
+    <g fill="none" stroke="#F4D682" stroke-opacity="0.12" stroke-width="1.6">
+      <circle cx="204" cy="210" r="186"/>
+      <circle cx="204" cy="210" r="224" stroke-dasharray="3 9"/>
+      <path d="M-20 420 A 330 330 0 0 1 480 180" stroke-opacity="0.09"/>
+    </g>
+
+    <!-- الإطار الداخلي -->
+    <rect x="14" y="14" width="1172" height="392" rx="30" fill="none" stroke="#F4D682" stroke-opacity="0.34" stroke-width="1.6"/>
+
+    <!-- الأيقونة -->
+    <circle cx="204" cy="210" r="180" fill="url(#bn-icon-glow)"/>
+    <g filter="url(#bn-shadow)">
+      <svg x="78" y="84" width="252" height="252" viewBox="0 0 512 512">
+        <g clip-path="url(#ema-clip)">
+          <rect width="512" height="512" fill="url(#ema-bg)"/>
+          <rect width="512" height="512" fill="url(#ema-glow)"/>
+          <g fill="none" stroke="#F4D682" stroke-opacity="0.20" stroke-width="4.6">
+            <path d="M332 -30 A205 205 0 0 1 560 178"/>
+            <path d="M289 -54 A260 260 0 0 1 600 200"/>
+            <path d="M246 -78 A320 320 0 0 1 646 222"/>
+          </g>
+          <rect width="512" height="512" fill="url(#ema-dots)"/>
+        </g>
+        <rect x="26.6" y="26.6" width="458.8" height="458.8" rx="95" fill="none" stroke="#F4D682" stroke-opacity="0.52" stroke-width="4.9"/>
+        <path d="M168 257 A97 97 0 1 1 344 257" fill="none" stroke="url(#ema-arc)" stroke-width="7.2" stroke-linecap="round"/>
+        <path d="M256 120 l6.6 14.7 16 2.1 -11.8 11.2 3 15.9 -13.8 -7.7 -13.8 7.7 3 -15.9 -11.8 -11.2 16 -2.1z" fill="#F7E096"/>
+        <text x="256" y="262" text-anchor="middle" dominant-baseline="central" font-family="Amiri, Georgia, 'Times New Roman', serif" font-weight="700" font-size="215" fill="url(#ema-gold)" style="paint-order:stroke" stroke="#000" stroke-opacity="0.18" stroke-width="2">En</text>
+        <g transform="translate(256 361)">
+          <path d="M0 -8 C 30 -22 75 -26 97 -15 L 97 18 C 76 8 42 12 0 16 Z" fill="url(#ema-page)" stroke="#785614" stroke-opacity="0.35" stroke-width="2"/>
+          <path d="M0 -8 C -30 -22 -75 -26 -97 -15 L -97 18 C -76 8 -42 12 0 16 Z" fill="url(#ema-page)" stroke="#785614" stroke-opacity="0.35" stroke-width="2"/>
+          <line x1="0" y1="-8" x2="0" y2="16" stroke="#785614" stroke-opacity="0.45" stroke-width="2"/>
+        </g>
+        <rect x="215" y="409" width="82" height="3.1" rx="1.5" fill="#F4D682" fill-opacity="0.85"/>
+      </svg>
+    </g>
+
+    <!-- النصوص (RTL) -->
+    <g text-anchor="end">
+      <text x="1136" y="104" class="bn-ui6" font-size="21" fill="#F2D27C" letter-spacing="0.5">English Master Academy</text>
+      <text x="1136" y="186" class="bn-title">أكاديمية إتقان الإنجليزية</text>
+      <text x="1136" y="244" class="bn-ui" font-size="24" fill="#F6E7C6" fill-opacity="0.86">من A0 إلى C1 بقصص الفيديو — 210 دروس · 1,890 تمريناً · مراجعة ذكية</text>
+    </g>
+
+    <!-- شارات -->
+    <g class="bn-ui" font-size="18" fill="#F5E1A6" text-anchor="middle">
+      <g>
+        <rect x="1000" y="282" width="136" height="44" rx="22" fill="#F4D682" fill-opacity="0.13" stroke="#F4D682" stroke-opacity="0.45" stroke-width="1.3"/>
+        <text x="1068" y="311">من A0 إلى C1</text>
+      </g>
+      <g>
+        <rect x="872" y="282" width="116" height="44" rx="22" fill="#F4D682" fill-opacity="0.13" stroke="#F4D682" stroke-opacity="0.45" stroke-width="1.3"/>
+        <text x="930" y="311">210 دروس</text>
+      </g>
+      <g>
+        <rect x="716" y="282" width="144" height="44" rx="22" fill="#F4D682" fill-opacity="0.13" stroke="#F4D682" stroke-opacity="0.45" stroke-width="1.3"/>
+        <text x="788" y="311">1,890 تمريناً</text>
+      </g>
+      <g>
+        <rect x="522" y="282" width="182" height="44" rx="22" fill="#F4D682" fill-opacity="0.13" stroke="#F4D682" stroke-opacity="0.45" stroke-width="1.3"/>
+        <text x="613" y="311">يعمل دون إنترنت</text>
+      </g>
+    </g>
+
+    <line x1="520" y1="352" x2="1136" y2="352" stroke="url(#bn-line)" stroke-width="1.2"/>
+    <text x="1136" y="380" text-anchor="end" class="bn-ui" font-size="16" fill="#F6E7C6" fill-opacity="0.56">النسخة المستقلة 2.0 · HTML / CSS / JS · العرض الاحترافي: presentation.html</text>
+  </g>
+</svg>

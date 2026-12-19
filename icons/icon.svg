@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="English Master Academy">
+  <defs>
+    <linearGradient id="ema-bg" x1="0" y1="0" x2="0.62" y2="1">
+      <stop offset="0" stop-color="#12A594"/>
+      <stop offset="0.42" stop-color="#0B7A70"/>
+      <stop offset="0.78" stop-color="#07534D"/>
+      <stop offset="1" stop-color="#052E2B"/>
+    </linearGradient>
+    <radialGradient id="ema-glow" cx="0.82" cy="0.04" r="0.86">
+      <stop offset="0" stop-color="#F4D682" stop-opacity="0.40"/>
+      <stop offset="0.55" stop-color="#E9C46A" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#E9C46A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ema-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF7D6"/>
+      <stop offset="0.40" stop-color="#F2D27C"/>
+      <stop offset="0.72" stop-color="#D9AE43"/>
+      <stop offset="1" stop-color="#B0811F"/>
+    </linearGradient>
+    <linearGradient id="ema-arc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF0C8" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#F4D682" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#B98A26" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="ema-page" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF9EA"/>
+      <stop offset="1" stop-color="#EAD9AE"/>
+    </linearGradient>
+    <pattern id="ema-dots" width="37" height="37" patternUnits="userSpaceOnUse">
+      <circle cx="18" cy="18" r="1.4" fill="#FFF8EB" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="ema-clip"><rect width="512" height="512" rx="115"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#ema-clip)">
+    <rect width="512" height="512" fill="url(#ema-bg)"/>
+    <rect width="512" height="512" fill="url(#ema-glow)"/>
+    <g fill="none" stroke="#F4D682" stroke-opacity="0.20" stroke-width="4.6">
+      <path d="M332 -30 A205 205 0 0 1 560 178"/>
+      <path d="M289 -54 A260 260 0 0 1 600 200"/>
+      <path d="M246 -78 A320 320 0 0 1 646 222"/>
+    </g>
+    <rect width="512" height="512" fill="url(#ema-dots)"/>
+  </g>
+
+  <rect x="26.6" y="26.6" width="458.8" height="458.8" rx="95" fill="none" stroke="#F4D682" stroke-opacity="0.52" stroke-width="4.9"/>
+
+  <path d="M168 257 A97 97 0 1 1 344 257" fill="none" stroke="url(#ema-arc)" stroke-width="7.2" stroke-linecap="round"/>
+  <path d="M256 120 l6.6 14.7 16 2.1 -11.8 11.2 3 15.9 -13.8 -7.7 -13.8 7.7 3 -15.9 -11.8 -11.2 16 -2.1z" fill="#F7E096"/>
+
+  <text x="256" y="262" text-anchor="middle" dominant-baseline="central" font-family="Amiri, Georgia, 'Times New Roman', serif" font-weight="700" font-size="215" fill="url(#ema-gold)" style="paint-order:stroke" stroke="#000" stroke-opacity="0.18" stroke-width="2">En</text>
+
+  <g transform="translate(256 361)">
+    <path d="M0 -8 C 30 -22 75 -26 97 -15 L 97 18 C 76 8 42 12 0 16 Z" fill="url(#ema-page)" stroke="#785614" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M0 -8 C -30 -22 -75 -26 -97 -15 L -97 18 C -76 8 -42 12 0 16 Z" fill="url(#ema-page)" stroke="#785614" stroke-opacity="0.35" stroke-width="2"/>
+    <line x1="0" y1="-8" x2="0" y2="16" stroke="#785614" stroke-opacity="0.45" stroke-width="2"/>
+    <g fill="none" stroke="#785614" stroke-opacity="0.22" stroke-width="1.5">
+      <path d="M17 -1 C 40 -10 66 -11 82 -7"/>
+      <path d="M17 6 C 40 0 66 1 82 5"/>
+      <path d="M-17 -1 C -40 -10 -66 -11 -82 -7"/>
+      <path d="M-17 6 C -40 0 -66 1 -82 5"/>
+    </g>
+  </g>
+
+  <rect x="215" y="409" width="82" height="3.1" rx="1.5" fill="#F4D682" fill-opacity="0.85"/>
+</svg>
