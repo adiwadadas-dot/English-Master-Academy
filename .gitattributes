@@ -1,0 +1,17 @@
+# توحيد نهايات الأسطر لتفادي فروق زائفة بين الأنظمة
+* text=auto eol=lf
+
+# سكربتات التشغيل
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.command text eol=lf
+*.sh text eol=lf
+
+# ملفات ثنائية
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
